@@ -32,6 +32,8 @@ label.lbl{display:block;font-size:.76rem;color:var(--sub);margin-bottom:3px}
 select,input[type=text],input[type=number]{width:100%;min-width:0;background:var(--inp);border:1px solid var(--bd);color:var(--tx);padding:7px;border-radius:4px;font-size:.86rem}
 select:disabled{opacity:.75;cursor:not-allowed}
 .attr{display:grid;grid-template-columns:minmax(0,1fr) 78px auto;gap:6px;align-items:center}
+.w-attr{display:grid;grid-template-columns:92px 84px auto;gap:6px;align-items:center}
+.w-lbl{font-size:.78rem;font-weight:700;color:var(--tx);white-space:nowrap}
 .step-grp{display:flex;gap:4px;align-items:center}
 .meter-box{background:var(--inp);border:1px solid var(--bd);border-radius:5px;padding:8px;margin-bottom:8px}
 .meter-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.78rem;margin-bottom:6px;flex-wrap:wrap}
@@ -85,7 +87,7 @@ th{background:var(--inp);color:var(--ac)}
         </div>
       </div>
       <div class="acc" id="acc-watch">
-        <div class="acc-h" onclick="toggleAcc('acc-watch')"><div class="acc-l"><span class="sum">SHDウォッチ</span></div><span id="watch-sum" style="color:var(--sub);font-size:.78rem">Lv.1000 / 率10/ダメ20</span></div>
+        <div class="acc-h" onclick="toggleAcc('acc-watch')"><div class="acc-l"><span class="sum">SHDウォッチ</span></div><span id="watch-sum" style="color:var(--sub);font-size:.78rem">Lv.1000 / 率10.0/ダメ20.0</span></div>
         <div class="acc-b">
           <div class="meter-box">
             <div class="meter-top">
@@ -93,36 +95,34 @@ th{background:var(--inp);color:var(--ac)}
               <b id="w-meter-pct">1000 / 1000</b>
             </div>
             <div class="meter-track"><div class="meter-fill" id="w-meter-fill"></div></div>
-            <div class="attr">
-              <span style="font-size:.74rem;color:var(--sub)">上限 1000</span>
-              <input id="w-lv" type="number" min="0" max="1000" step="1" value="1000" oninput="onWatchLv(this.value)">
+            <div class="w-attr">
+              <span class="w-lbl">レベル (MAX 1000)</span>
+              <input id="w-lv" type="number" min="0" max="1000" step="10" value="1000" oninput="onWatchLv(this.value)">
               <div class="step-grp">
-                <button class="sm" onclick="stepWatchLv(-10)">−10</button>
-                <button class="sm" onclick="stepWatchLv(10)">＋10</button>
+                <button class="sm" onclick="stepWatchLv(-10)">-10</button>
+                <button class="sm" onclick="stepWatchLv(10)">+10</button>
                 <button class="sm" onclick="setWatchMax()">MAX</button>
               </div>
             </div>
           </div>
           <div class="row">
-            <label class="lbl">クリティカル率 (MAX 10%)</label>
-            <div class="attr">
-              <span>攻撃</span>
-              <input id="w-chc" type="number" min="0" max="10" step=".1" value="10" oninput="onWatch()">
+            <div class="w-attr">
+              <span class="w-lbl">クリ率 (MAX 10%)</span>
+              <input id="w-chc" type="number" min="0" max="10" step=".1" value="10.0" oninput="onWatch()">
               <div class="step-grp">
-                <button class="sm" onclick="stepW('chc',-.5)">−</button>
-                <button class="sm" onclick="stepW('chc',.5)">＋</button>
+                <button class="sm" onclick="stepW('chc',-.1)">-0.1</button>
+                <button class="sm" onclick="stepW('chc',.1)">+0.1</button>
                 <button class="sm" onclick="setW('chc',10)">MAX</button>
               </div>
             </div>
           </div>
           <div class="row">
-            <label class="lbl">クリティカルダメージ (MAX 20%)</label>
-            <div class="attr">
-              <span>攻撃</span>
-              <input id="w-chd" type="number" min="0" max="20" step=".5" value="20" oninput="onWatch()">
+            <div class="w-attr">
+              <span class="w-lbl">クリダメ (MAX 20%)</span>
+              <input id="w-chd" type="number" min="0" max="20" step=".1" value="20.0" oninput="onWatch()">
               <div class="step-grp">
-                <button class="sm" onclick="stepW('chd',-1)">−</button>
-                <button class="sm" onclick="stepW('chd',1)">＋</button>
+                <button class="sm" onclick="stepW('chd',-.1)">-0.1</button>
+                <button class="sm" onclick="stepW('chd',.1)">+0.1</button>
                 <button class="sm" onclick="setW('chd',20)">MAX</button>
               </div>
             </div>
