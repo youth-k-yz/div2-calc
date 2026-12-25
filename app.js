@@ -15,17 +15,21 @@ const KEY = "div2_slim_v1";
 const toggleAcc = id => document.getElementById(id).classList.toggle("open");
 const toast = m => { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 1800); };
 const meta = (arr, id) => arr.find(x => x.id === id) || arr[0];
-const wpnName = id => (DB.wpns.find(x => x.id === id) || DB.handguns.find(x => x.id === id) || {}).n || id;
+const wpnName = id => id === "pistol" ? "ピストル" : ((DB.wpns.find(x => x.id === id) || {}).n || id);
 
 function initWpn(){
+  const validMainSub = new Set(DB.wpns.map(w => w.id));
+  if(!validMainSub.has(st.wpn.main)) st.wpn.main = "ar";
+  if(!validMainSub.has(st.wpn.sub)) st.wpn.sub = "rifle";
+  st.wpn.hand = "pistol";
+
   ["main","sub"].forEach(k=>{
     const s = document.getElementById("wpn-"+k);
     s.innerHTML = DB.wpns.map(w=>`<option value="${w.id}" ${st.wpn[k]===w.id?"selected":""}>${w.n}</option>`).join("");
   });
   const h = document.getElementById("wpn-hand");
-  const list = DB.handguns || [{id:"pistol",n:"ピストル"}];
-  st.wpn.hand = "pistol";
-  h.innerHTML = list.map(w=>`<option value="${w.id}" selected>${w.n}</option>`).join("");
+  h.innerHTML = `<option value="pistol" selected>ピストル</option>`;
+  h.disabled = true;
 }
 function opts(slotKey, cur){
   const g = {exotic:[],named:[],gearset:[],brand:[]};
@@ -65,7 +69,7 @@ function chgAttr(k,a,v,id){const m=meta(DB.minors,id);st.slots[k][a]=id;st.slots
 function chgMod(k,id){const m=meta(DB.mods,id);st.slots[k].m=id;st.slots[k].vm=m.max;renderSlots();calc();}
 function onWatch(){st.watch.chc=Math.min(10,Math.max(0,+document.getElementById("w-chc").value||0));st.watch.chd=Math.min(20,Math.max(0,+document.getElementById("w-chd").value||0));document.getElementById("watch-sum").textContent=`率${st.watch.chc}/ダメ${st.watch.chd}`;calc();}
 function setW(k,v){document.getElementById("w-"+k).value=v;onWatch();}
-function onWpn(){st.wpn={main:wpn("main"),sub:wpn("sub"),hand:"pistol"};document.getElementById("wpn-sum").textContent=`${wpnName(st.wpn.main)} / ${wpnName(st.wpn.sub)} / ピストル`;calc();}
+function onWpn(){const valid=new Set(DB.wpns.map(w=>w.id));let m=wpn("main"),s=wpn("sub");if(!valid.has(m))m="ar";if(!valid.has(s))s="rifle";st.wpn={main:m,sub:s,hand:"pistol"};document.getElementById("wpn-sum").textContent=`${wpnName(m)} / ${wpnName(s)} / ピストル`;calc();}
 const wpn = k => document.getElementById("wpn-"+k).value;
 
 function talDesc(slotKey, it, name){
@@ -112,7 +116,7 @@ function badges(wm){
   const tags=[];
   if(wm.includes(st.wpn.main)) tags.push(`<span class="wm wm-m">メイン: ${wpnName(st.wpn.main)}</span>`);
   if(wm.includes(st.wpn.sub)) tags.push(`<span class="wm wm-s">サブ: ${wpnName(st.wpn.sub)}</span>`);
-  if(wm.includes(st.wpn.hand)) tags.push(`<span class="wm wm-h">ハンドガン: ピストル</span>`);
+  if(wm.includes("pistol")) tags.push(`<span class="wm wm-h">ハンドガン: ピストル</span>`);
   return tags.join("");
 }
 function calc(){
@@ -139,8 +143,8 @@ function renderCmp(){
   box.innerHTML=`<table><tr><th>名前</th><th>赤/青/黄</th><th>率</th><th>ダメ</th></tr>${t.map(b=>{const r=compute(b.st);return`<tr><td>${b.n}</td><td>${r.c.red}/${r.c.blue}/${r.c.yellow}</td><td>${Math.min(60,r.stat.chc).toFixed(0)}%</td><td>+${r.stat.chd.toFixed(0)}%</td></tr>`;}).join("")}</table>`;
 }
 function copyShareUrl(){const u=`${location.origin}${location.pathname}#b=${btoa(unescape(encodeURIComponent(JSON.stringify(st))))}`;navigator.clipboard?.writeText(u).then(()=>toast("URLコピー完了"));}
-function resetAll(){st=defState();sync();toast("初期化しました");}
+function resetAll(){if(location.hash.startsWith("#b="))history.replaceState(null,"",location.pathname+location.search);st=defState();sync();toast("初期化しました");}
 function sync(){document.getElementById("w-chc").value=st.watch.chc;document.getElementById("w-chd").value=st.watch.chd;initWpn();onWatch();onWpn();renderSlots();calc();}
-try{if(location.hash.startsWith("#b="))st=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))));}catch{}
+try{if(location.hash.startsWith("#b=")){const p=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))));if(p&&p.slots)st=p;}}catch{}
 try{saved=JSON.parse(localStorage.getItem(KEY)||"[]");}catch{}
 renderSaved();sync();
