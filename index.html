@@ -22,8 +22,11 @@ button.sm{padding:4px 8px;font-size:.75rem}
 .acc-h{padding:10px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;gap:8px}
 .acc-l{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
 .kanji{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;background:var(--inp);border:1px solid var(--bd);border-radius:4px;font-weight:800;flex-shrink:0}
-.dot{width:11px;height:11px;border-radius:50%;flex-shrink:0}
-.r{background:var(--r)}.b{background:var(--b)}.y{background:var(--y)}.all{background:conic-gradient(var(--r) 0 120deg,var(--b) 120deg 240deg,var(--y) 240deg 360deg)}
+.core-badge{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:999px;font-size:.82rem;line-height:1;flex-shrink:0;border:1px solid var(--bd);background:var(--inp)}
+.core-badge.red{border-color:var(--r)}
+.core-badge.blue{border-color:var(--b)}
+.core-badge.yellow{border-color:var(--y)}
+.core-badge.all{background:conic-gradient(var(--r) 0 120deg,var(--b) 120deg 240deg,var(--y) 240deg 360deg)}
 .sum{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
 .acc-b{display:none;padding:10px;border-top:1px solid var(--bd);background:#181e26}
 .acc.open .acc-b{display:block}
@@ -40,8 +43,8 @@ select:disabled{opacity:.75;cursor:not-allowed}
 .meter-ctrl{display:flex;align-items:center;gap:4px}
 .meter-ctrl input[type=number]{width:68px;padding:4px 6px;font-size:.8rem;text-align:center}
 .meter-max{color:var(--sub);font-weight:700;white-space:nowrap}
-.meter-track{height:16px;background:#1f2630;border-radius:999px;overflow:hidden;border:1px solid var(--bd);cursor:pointer;touch-action:manipulation}
-.meter-fill{height:100%;width:100%;background:linear-gradient(90deg,var(--ac),#ffa24c);transition:width .15s;pointer-events:none}
+.meter-track{height:18px;background:#1f2630;border-radius:999px;overflow:hidden;border:1px solid var(--bd);cursor:pointer;touch-action:none}
+.meter-fill{height:100%;width:100%;background:linear-gradient(90deg,var(--ac),#ffa24c);transition:width .12s;pointer-events:none}
 .lock{background:rgba(255,255,255,.04);border:1px dashed var(--bd);padding:6px 8px;border-radius:4px;font-size:.8rem;display:flex;justify-content:space-between;gap:6px}
 .cores{display:flex;gap:8px}.cbox{flex:1;background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:6px;text-align:center}
 .srow{display:flex;justify-content:space-between;gap:8px;padding:5px 4px;border-bottom:1px solid rgba(48,54,61,.6);font-size:.85rem;overflow-wrap:anywhere}
@@ -102,7 +105,7 @@ th{background:var(--inp);color:var(--ac)}
                 <button class="sm" onclick="stepWatchLv(10)">+</button>
               </div>
             </div>
-            <div class="meter-track" onclick="onWatchMeterClick(event)"><div class="meter-fill" id="w-meter-fill"></div></div>
+            <div class="meter-track" onpointerdown="setWatchLvFromPointer(event)"><div class="meter-fill" id="w-meter-fill"></div></div>
           </div>
           <div class="row">
             <div class="w-attr">
