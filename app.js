@@ -173,13 +173,37 @@ function compute(state){
   });
   return {c,stat,sets,ninja,tals};
 }
-function badges(wm){
-  if(!wm || !wm.length) return "";
-  const tags=[];
-  if(wm.includes(st.wpn.main)) tags.push(`<span class="wm wm-m">メイン: ${wpnName(st.wpn.main)}</span>`);
-  if(wm.includes(st.wpn.sub)) tags.push(`<span class="wm wm-s">サブ: ${wpnName(st.wpn.sub)}</span>`);
-  if(wm.includes("pistol")) tags.push(`<span class="wm wm-h">ハンドガン: ピストル</span>`);
-  return tags.join("");
+function highlightWpnText(tx, wm){
+  if(!tx || !wm || !wm.length) return tx;
+  const defs = [
+    {id:"mmr", re:/MMR/g},
+    {id:"rifle", re:/ライフル/g},
+    {id:"ar", re:/\bAR\b/g},
+    {id:"lmg", re:/\bLMG\b/g},
+    {id:"shotgun", re:/ショットガン/g},
+    {id:"smg", re:/\bSMG\b/g},
+    {id:"pistol", re:/ピストル/g}
+  ];
+  const tokens = [];
+  let out = tx;
+  defs.forEach(({id, re})=>{
+    if(!wm.includes(id)) return;
+    const isMain = st.wpn.main === id;
+    const isSub = st.wpn.sub === id;
+    const isHand = id === "pistol";
+    let cls = "";
+    if(isMain && isSub) cls = "hl-ms";
+    else if(isMain) cls = "hl-m";
+    else if(isSub) cls = "hl-s";
+    else if(isHand) cls = "hl-h";
+    if(!cls) return;
+    out = out.replace(re, match=>{
+      const idx = tokens.length;
+      tokens.push(`<mark class="hl ${cls}">${match}</mark>`);
+      return `\x00${idx}\x00`;
+    });
+  });
+  return out.replace(/\x00(\d+)\x00/g, (_, i)=>tokens[+i]);
 }
 function calc(){
   const r=compute(st);
@@ -187,7 +211,7 @@ function calc(){
   const warn=r.stat.chc>60?` <span class="warn">(+${(r.stat.chc-60).toFixed(1)}%)</span>`:"";
   const rows=[["武器ダメ",`+${r.stat.wpn_dmg.toFixed(1)}%`],["クリ率",`${Math.min(60,r.stat.chc).toFixed(1)}%${warn}`],["クリダメ",`+${r.stat.chd.toFixed(1)}%`],["ヘッドショットダメ",`+${r.stat.hsd.toFixed(1)}%`],["武器ハンドリング",`+${r.stat.wh.toFixed(1)}%`],["アーマーダメ",`+${r.stat.dta.toFixed(1)}%`],["アーマー目安",(726000+r.c.blue*170000).toLocaleString()],["エリート防御",`+${r.stat.pfe.toFixed(1)}%`],["スキルヘイスト",`+${r.stat.skill_haste.toFixed(1)}%`]];
   document.getElementById("stats-box").innerHTML=rows.map(([l,v])=>`<div class="srow"><span>${l}</span><b>${v}</b></div>`).join("");
-  document.getElementById("sets-box").innerHTML=r.sets.map(x=>`<div class="scard"><div class="scard-h"><span style="color:${x.it.t==="gearset"?"var(--gs)":"var(--y)"}">${x.it.n}</span><span>${r.ninja?`${x.effN}部位(${x.n}+1)`:`${x.n}部位`}</span></div>${x.bs.map(b=>`<div class="bonus ${b.act?"":"off"}"><span class="b-ico">${b.act?"✅":"⬜"}</span><span class="b-txt">${b.p}セット: ${b.tx}</span>${badges(b.wm)}</div>`).join("")}</div>`).join("");
+  document.getElementById("sets-box").innerHTML=r.sets.map(x=>`<div class="scard"><div class="scard-h"><span style="color:${x.it.t==="gearset"?"var(--gs)":"var(--y)"}">${x.it.n}</span><span>${r.ninja?`${x.effN}部位(${x.n}+1)`:`${x.n}部位`}</span></div>${x.bs.map(b=>`<div class="bonus ${b.act?"":"off"}"><span class="b-ico">${b.act?"✅":"⬜"}</span><span class="b-txt">${b.p}セット: ${highlightWpnText(b.tx,b.wm)}</span></div>`).join("")}</div>`).join("");
   document.getElementById("talents-box").innerHTML=r.tals.map(t=>`<div class="tcard"><div class="t-head">[${t.slot}] ${t.name}</div>${t.desc?`<div class="t-desc">${t.desc}</div>`:`<div class="t-desc">効果説明なし</div>`}</div>`).join("")||`<div style="color:var(--sub)">なし</div>`;
 }
 function saveBuild(){const i=document.getElementById("build-name"),n=i.value.trim()||`ビルド${saved.length+1}`;saved.push({id:Date.now(),n,st:JSON.parse(JSON.stringify(st)),on:1});localStorage.setItem(KEY,JSON.stringify(saved));i.value="";renderSaved();toast("保存しました");}
