@@ -3,6 +3,9 @@ window.DIV2_DB = {
     {id:"ar",n:"AR"},{id:"rifle",n:"ライフル"},{id:"mmr",n:"MMR"},
     {id:"smg",n:"SMG"},{id:"lmg",n:"LMG"},{id:"shotgun",n:"ショットガン"},{id:"pistol",n:"ピストル"}
   ],
+  handguns: [
+    {id:"pistol",n:"ピストル"}
+  ],
   slots: [
     {k:"mask",j:"顔",n:"マスク",m:1},{k:"backpack",j:"背",n:"バックパック",m:1},
     {k:"chest",j:"胴",n:"ボディ",m:1},{k:"gloves",j:"手",n:"グローブ",m:0},
@@ -37,6 +40,16 @@ window.DIV2_DB = {
     "テクサポート":"スキルキルでスキルダメ/回復+25%",
     "コンビネーション":"銃撃命中とキルで武器ダメ＆スキルダメ上昇"
   },
+  gsTalDesc: {
+    "ノーリミット":"（チェスト固有）カードフリップ効果のスタック上限/ボーナスが強化",
+    "エース・イン・ザ・ホール":"（バックパック固有）保持中のカード組み合わせによる追加ダメージ/バフが強化",
+    "ポイントオブノーリターン":"（チェスト固有）ギアセット固有のチェスト強化効果",
+    "フュエル・トゥ・ザ・ファイア":"（バックパック固有）ギアセット固有のバックパック強化効果",
+    "プレス・ザ・アドバンテージ":"（チェスト固有）スタック上限増加",
+    "リスクマネジメント":"（バックパック固有）スタック効率/持続時間強化",
+    "マックスBPM":"（チェスト固有）ボーナスアーマー付与効率が強化",
+    "コールド":"（バックパック固有）ターゲットマークの持続・効果量が強化"
+  },
   items: {
     providence:{n:"プロビデンス",t:"brand",c:"red",b:[[1,"ヘッドショットダメ+15%",{hsd:15}],[2,"クリ率+10%",{chc:10}],[3,"クリダメ+15%",{chd:15}]]},
     ceska:{n:"チェスカ",t:"brand",c:"red",b:[[1,"クリ率+10%",{chc:10}],[2,"状態耐性+10%",{haz_pro:10}]]},
@@ -56,14 +69,4 @@ window.DIV2_DB = {
     exo_memento:{n:"【エキゾ】メメント",t:"exotic",slots:["backpack"],c:"all",lock:1,tl:"キル確認",td:"トロフィー取得で武器ダメ/ボーナスアーマー/スキル効率がスタック"},
     exo_coyote:{n:"【エキゾ】コヨーテ",t:"exotic",slots:["mask"],c:"red",st:{chc:6,chd:12},tl:"パックインスティンクト",td:"交戦距離に応じて味方全体にクリ率・クリダメバフを付与"},
     exo_vile:{n:"【エキゾ】ヴァイル",t:"exotic",slots:["mask"],c:"yellow",tl:"毒物学",td:"状態異常付与時に追加の継続ダメージを発生"},
-    exo_tardi:{n:"【エキゾ】ターディグレイド",t:"exotic",slots:["chest"],c:"blue",tl:"プロテクト",td:"アーマー破損時に味方へボーナスアーマーを付与"},
-    exo_dodge:{n:"【エキゾ】ドッジシティ",t:"exotic",slots:["holster"],c:"red",tl:"クイックドロー",td:"ホルスター収納中にピストルのチャージが蓄積し高威力射撃"},
-    exo_sawyer:{n:"【エキゾ】ソーヤーズ",t:"exotic",slots:["kneepads"],c:"blue",tl:"短気",td:"カバー待機で武器ダメ上昇＆爆発ノックバック耐性"},
-    named_fox:{n:"【ネームド】フォックス",t:"named",ref:"overlord",slots:["kneepads"],c:"red",fix:"カバー外ダメ+8%",tl:"カバー外ダメ+8%",td:"カバー外の敵へのダメージ+8%（固有属性）"},
-    named_contr:{n:"【ネームド】コントラクターズ",t:"named",ref:"petrov",slots:["gloves"],c:"red",fix:"アーマーダメ+8%",st:{dta:8},tl:"アーマーダメ+8%",td:"アーマーへのダメージ+8%（固有属性）"},
-    named_picaro:{n:"【ネームド】ピカロズ",t:"named",ref:"brazos",slots:["holster"],c:"blue",fix:"武器ダメ+15%",st:{wpn_dmg:15},tl:"武器ダメ+15%",td:"武器ダメージ+15%（固有属性）"},
-    named_night:{n:"【ネームド】ナイトウォッチャー",t:"named",ref:"gila",slots:["mask"],c:"blue",fix:"パルス範囲/速度+100%",tl:"パーフェクト・スキャナー",td:"パルス範囲とクールダウン短縮が強化"},
-    named_zeros:{n:"【ネームド】ゼロF",t:"named",ref:"palisade",slots:["chest"],c:"blue",tl:"パーフェクト・アンブレイカブル",td:"アーマー破損時にアーマー100%回復（クールダウン短縮）"},
-    named_force:{n:"【ネームド】フォースマルチ",t:"named",ref:"hanau",slots:["backpack"],c:"yellow",tl:"パーフェクト・コンビネーション",td:"銃撃命中/キル時の武器・スキルダメ上昇が強化"}
-  }
-};
+    exo_tardi:{n:"【エキゾ】ターディグレイド",t:"exotic",slots:["chest"],c:"blue",tl:"プロテクト",td:"アーマー破損
