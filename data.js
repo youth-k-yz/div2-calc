@@ -55,7 +55,11 @@ window.DIV2_DB = {
     ceska:{n:"チェスカ",t:"brand",c:"red",b:[[1,"クリ率+10%",{chc:10}],[2,"状態耐性+10%",{haz_pro:10}]]},
     grupo:{n:"グルーポ",t:"brand",c:"red",b:[[1,"クリダメ+15%",{chd:15}],[3,"ヘッドショットダメ+15%",{hsd:15}]]},
     fenris:{n:"フェンリス",t:"brand",c:"red",b:[[1,"ARダメ+10%",{ar_dmg:10},["ar"]]]},
-    overlord:{n:"オーバーロード",t:"brand",c:"red",b:[[1,"ライフルダメ+10%",{rifle_dmg:10},["rifle"]],[3,"武器ハンドリング+30%",{wh:30}]]},
+    overlord:{n:"オーバーロード",t:"brand",c:"red",b:[
+      [1,"ライフルダメ+10%",{rifle_dmg:10},["rifle"]],
+      [2,"クリダメ+15%（目安）",{chd:15}],
+      [3,"武器ハンドリング+30%",{wh:30}]
+    ]},
     petrov:{n:"ペトロフ",t:"brand",c:"red",b:[[1,"LMGダメ+10%",{lmg_dmg:10},["lmg"]],[2,"武器ハンドリング+15%",{wh:15}]]},
     palisade:{n:"パリセイド",t:"brand",c:"blue",b:[[1,"キル時アーマー回復+10%",{}],[2,"エリート防御+24%",{pfe:24}],[3,"黄コア+1",{bonus_yellow:1}]]},
     brazos:{n:"ブラゾス",t:"brand",c:"blue",b:[[1,"スキルヘイスト+10%",{skill_haste:10}],[2,"黄コア+1",{bonus_yellow:1}]]},
@@ -84,7 +88,7 @@ window.DIV2_DB = {
     exo_ninja:{n:"【エキゾ】ニンジャバイク",t:"exotic",slots:["backpack"],c:"all",lock:1,tl:"リソースフル（全セット+1）",td:"装備中のブランド/ギアセットのカウントを+1（0のセットには不適用・バックパック固有タレント枠なし）。"},
     exo_memento:{n:"【エキゾ】メメント",t:"exotic",slots:["backpack"],c:"all",lock:1,tl:"キル確認",td:"トロフィー取得で長期/短期バフ。コアごとの目安：武器ダメ+5%・ボーナスアーマー+10%・スキル効率+5%。"},
     exo_coyote:{n:"【エキゾ】コヨーテ",t:"exotic",slots:["mask"],c:"red",st:{chc:6,chd:12},tl:"パックインスティンクト",td:"0〜15m: クリダメ+25% / 15〜25m: クリ率+10%・クリダメ+10% / 25m+: クリ率+25%。"},
-    exo_vile:{n:"【エキゾ】ヴァイル",t:"exotic",slots:["mask"],c:"yellow",tl:"毒物学",td:"状態異常付与時に追加の継続ダメージを発生。"},
+    exo_vile:{n:"【エキゾ】ヴァイル",t:"exotic",slots:["mask"],c:"yellow",tl:"毒物学",td:"状態異常を付与した敵に、コンカッションダメージの50%を10秒間与える追加デバフを付与。"},
     exo_tardi:{n:"【エキゾ】ターディグレイド",t:"exotic",slots:["chest"],c:"blue",tl:"プロテクト",td:"アーマー破損時に自身と味方へボーナスアーマーを付与。"},
     exo_dodge:{n:"【エキゾ】ドッジシティ",t:"exotic",slots:["holster"],c:"red",tl:"クイックドロー",td:"ホルスター収納中にピストルのチャージが蓄積し、切替直後の射撃ダメージが上昇。"},
     exo_sawyer:{n:"【エキゾ】ソーヤーズ",t:"exotic",slots:["kneepads"],c:"blue",tl:"短気",td:"カバー待機で武器ダメージ上昇＆ノックバック耐性。"},
