@@ -1,4 +1,5 @@
 const DB = window.DIV2_DB;
+const WATCH_MAX = {lv:1000, chc:10, chd:20};
 const defState = () => ({
   watch:{lv:1000,chc:10,chd:20}, wpn:{main:"ar",sub:"rifle",hand:"pistol"},
   slots:{
@@ -16,58 +17,56 @@ const toggleAcc = id => document.getElementById(id).classList.toggle("open");
 const toast = m => { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 1800); };
 const meta = (arr, id) => arr.find(x => x.id === id) || arr[0];
 const wpnName = id => id === "pistol" ? "ピストル" : ((DB.wpns.find(x => x.id === id) || {}).n || id);
+const round1 = n => Math.round(n * 10) / 10;
 
-function watchCaps(lv){
-  const r = Math.min(1, Math.max(0, lv / 1000));
-  return {chcMax: +(10 * r).toFixed(1), chdMax: Math.round(20 * r)};
-}
 function syncWatchUI(){
-  const lv = Math.min(1000, Math.max(0, Math.round(+st.watch.lv || 0)));
+  const lv = Math.min(WATCH_MAX.lv, Math.max(0, Math.round(+st.watch.lv || 0)));
   st.watch.lv = lv;
-  const cap = watchCaps(lv);
-  st.watch.chc = Math.min(cap.chcMax, Math.max(0, +st.watch.chc || 0));
-  st.watch.chd = Math.min(cap.chdMax, Math.max(0, +st.watch.chd || 0));
+  st.watch.chc = round1(Math.min(WATCH_MAX.chc, Math.max(0, +st.watch.chc || 0)));
+  st.watch.chd = round1(Math.min(WATCH_MAX.chd, Math.max(0, +st.watch.chd || 0)));
 
   const lvNum = document.getElementById("w-lv");
-  const lvRange = document.getElementById("w-lv-range");
   const bar = document.getElementById("w-meter-fill");
   const pct = document.getElementById("w-meter-pct");
   const chcEl = document.getElementById("w-chc");
   const chdEl = document.getElementById("w-chd");
   if(lvNum) lvNum.value = lv;
-  if(lvRange) lvRange.value = lv;
-  if(bar) bar.style.width = `${(lv / 10).toFixed(1)}%`;
-  if(pct) pct.textContent = `${lv} / 1000 (${(lv / 10).toFixed(0)}%)`;
-  if(chcEl){ chcEl.max = cap.chcMax; chcEl.value = st.watch.chc; }
-  if(chdEl){ chdEl.max = cap.chdMax; chdEl.value = st.watch.chd; }
-  const capTxt = document.getElementById("w-cap-txt");
-  if(capTxt) capTxt.textContent = `Lv.${lv}上限: 率${cap.chcMax}% / ダメ${cap.chdMax}%`;
+  if(bar) bar.style.width = `${(lv / WATCH_MAX.lv * 100).toFixed(1)}%`;
+  if(pct) pct.textContent = `${lv} / ${WATCH_MAX.lv}`;
+  if(chcEl) chcEl.value = st.watch.chc;
+  if(chdEl) chdEl.value = st.watch.chd;
   document.getElementById("watch-sum").textContent = `Lv.${lv} / 率${st.watch.chc}/ダメ${st.watch.chd}`;
 }
 function onWatchLv(v){
-  st.watch.lv = Math.min(1000, Math.max(0, Math.round(+v || 0)));
+  st.watch.lv = Math.min(WATCH_MAX.lv, Math.max(0, Math.round(+v || 0)));
   syncWatchUI();
   calc();
 }
+function stepWatchLv(d){
+  onWatchLv((+st.watch.lv || 0) + d);
+}
 function setWatchMax(){
-  st.watch.lv = 1000;
-  const cap = watchCaps(1000);
-  st.watch.chc = cap.chcMax;
-  st.watch.chd = cap.chdMax;
+  st.watch.lv = WATCH_MAX.lv;
   syncWatchUI();
   calc();
 }
 function onWatch(){
-  const cap = watchCaps(st.watch.lv);
-  st.watch.chc = Math.min(cap.chcMax, Math.max(0, +document.getElementById("w-chc").value || 0));
-  st.watch.chd = Math.min(cap.chdMax, Math.max(0, +document.getElementById("w-chd").value || 0));
+  st.watch.chc = round1(Math.min(WATCH_MAX.chc, Math.max(0, +document.getElementById("w-chc").value || 0)));
+  st.watch.chd = round1(Math.min(WATCH_MAX.chd, Math.max(0, +document.getElementById("w-chd").value || 0)));
   syncWatchUI();
   calc();
 }
-function setW(k,v){
-  const cap = watchCaps(st.watch.lv);
-  document.getElementById("w-"+k).value = k === "chc" ? cap.chcMax : cap.chdMax;
-  onWatch();
+function stepW(k, d){
+  const max = k === "chc" ? WATCH_MAX.chc : WATCH_MAX.chd;
+  st.watch[k] = round1(Math.min(max, Math.max(0, (+st.watch[k] || 0) + d)));
+  syncWatchUI();
+  calc();
+}
+function setW(k, v){
+  const max = k === "chc" ? WATCH_MAX.chc : WATCH_MAX.chd;
+  st.watch[k] = round1(Math.min(max, Math.max(0, +v || 0)));
+  syncWatchUI();
+  calc();
 }
 
 function initWpn(){
@@ -131,10 +130,8 @@ function talDesc(slotKey, it, name){
   return "";
 }
 function compute(state){
-  const wLv = Math.min(1000, Math.max(0, Math.round(+((state.watch && state.watch.lv) ?? 1000) || 0)));
-  const cap = watchCaps(wLv);
-  const wChc = Math.min(cap.chcMax, Math.max(0, +((state.watch && state.watch.chc) ?? 0) || 0));
-  const wChd = Math.min(cap.chdMax, Math.max(0, +((state.watch && state.watch.chd) ?? 0) || 0));
+  const wChc = Math.min(WATCH_MAX.chc, Math.max(0, +((state.watch && state.watch.chc) ?? 0) || 0));
+  const wChd = Math.min(WATCH_MAX.chd, Math.max(0, +((state.watch && state.watch.chd) ?? 0) || 0));
   const c={red:0,blue:0,yellow:0}, stat={wpn_dmg:0,chc:wChc,chd:wChd,hsd:0,wh:0,dta:0,pfe:0,haz_pro:0,skill_dmg:0,skill_haste:0};
   const cnt={}, tals=[]; let ninja=0;
   DB.slots.forEach(sl=>{
@@ -199,7 +196,7 @@ function renderCmp(){
 }
 function copyShareUrl(){const u=`${location.origin}${location.pathname}#b=${btoa(unescape(encodeURIComponent(JSON.stringify(st))))}`;navigator.clipboard?.writeText(u).then(()=>toast("URLコピー完了"));}
 function resetAll(){if(location.hash.startsWith("#b="))history.replaceState(null,"",location.pathname+location.search);st=defState();sync();toast("初期化しました");}
-function sync(){if(typeof st.watch.lv!=="number")st.watch.lv=1000;initWpn();syncWatchUI();onWpn();renderSlots();calc();}
+function sync(){if(typeof st.watch.lv!=="number")st.watch.lv=WATCH_MAX.lv;initWpn();syncWatchUI();onWpn();renderSlots();calc();}
 try{if(location.hash.startsWith("#b=")){const p=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))));if(p&&p.slots)st=p;}}catch{}
 try{saved=JSON.parse(localStorage.getItem(KEY)||"[]");}catch{}
 renderSaved();sync();
