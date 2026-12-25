@@ -33,9 +33,9 @@ function syncWatchUI(){
   if(lvNum) lvNum.value = lv;
   if(bar) bar.style.width = `${(lv / WATCH_MAX.lv * 100).toFixed(1)}%`;
   if(pct) pct.textContent = `${lv} / ${WATCH_MAX.lv}`;
-  if(chcEl) chcEl.value = st.watch.chc;
-  if(chdEl) chdEl.value = st.watch.chd;
-  document.getElementById("watch-sum").textContent = `Lv.${lv} / 率${st.watch.chc}/ダメ${st.watch.chd}`;
+  if(chcEl) chcEl.value = st.watch.chc.toFixed(1);
+  if(chdEl) chdEl.value = st.watch.chd.toFixed(1);
+  document.getElementById("watch-sum").textContent = `Lv.${lv} / 率${st.watch.chc.toFixed(1)}/ダメ${st.watch.chd.toFixed(1)}`;
 }
 function onWatchLv(v){
   st.watch.lv = Math.min(WATCH_MAX.lv, Math.max(0, Math.round(+v || 0)));
