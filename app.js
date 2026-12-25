@@ -1,1 +1,120 @@
+const DB = window.DIV2_DB;
+const defState = () => ({
+  watch:{chc:10,chd:20}, wpn:{main:"ar",sub:"rifle",hand:"pistol"},
+  slots:{
+    mask:{item:"ceska",core:"red",a1:"chc",v1:6,a2:"chd",v2:12,m:"chd",vm:12,tl:""},
+    backpack:{item:"grupo",core:"red",a1:"chc",v1:6,a2:"chd",v2:12,m:"chc",vm:6,tl:DB.bTal[1]},
+    chest:{item:"providence",core:"red",a1:"chc",v1:6,a2:"chd",v2:12,m:"chc",vm:6,tl:DB.cTal[1]},
+    gloves:{item:"named_contr",core:"red",a1:"chc",v1:6,a2:"chd",v2:12,m:"none",vm:0,tl:""},
+    holster:{item:"fenris",core:"red",a1:"chc",v1:6,a2:"chd",v2:12,m:"none",vm:0,tl:""},
+    kneepads:{item:"named_fox",core:"red",a1:"chc",v1:6,a2:"chd",v2:12,m:"none",vm:0,tl:""}
+  }
+});
+let st = defState(), saved = [];
+const KEY = "div2_slim_v1";
+const toggleAcc = id => document.getElementById(id).classList.toggle("open");
+const toast = m => { const t = document.getElementById("toast"); t.textContent = m; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 1800); };
+const meta = (arr, id) => arr.find(x => x.id === id) || arr[0];
 
+function initWpn(){
+  ["main","sub","hand"].forEach(k=>{
+    const s = document.getElementById("wpn-"+k);
+    s.innerHTML = DB.wpns.map(w=>`<option value="${w.id}" ${st.wpn[k]===w.id?"selected":""}>${w.n}</option>`).join("");
+  });
+}
+function opts(slotKey, cur){
+  const g = {exotic:[],named:[],gearset:[],brand:[]};
+  Object.entries(DB.items).forEach(([id,d])=>{ if(!d.slots || d.slots.includes(slotKey)) g[d.t].push([id,d.n]); });
+  const mk = a => a.map(([id,n])=>`<option value="${id}" ${cur===id?"selected":""}>${n}</option>`).join("");
+  return `<optgroup label="エキゾ">${mk(g.exotic)}</optgroup><optgroup label="ネームド">${mk(g.named)}</optgroup><optgroup label="ギアセット">${mk(g.gearset)}</optgroup><optgroup label="ブランド">${mk(g.brand)}</optgroup>`;
+}
+function renderSlots(){
+  const box = document.getElementById("slots-box");
+  const open = new Set([...document.querySelectorAll(".acc.open")].map(e=>e.id));
+  box.innerHTML = "";
+  DB.slots.forEach(sl=>{
+    const s = st.slots[sl.k], it = DB.items[s.item] || DB.items.providence, id = "acc-"+sl.k;
+    const m1 = meta(DB.minors,s.a1), m2 = meta(DB.minors,s.a2), mm = meta(DB.mods,s.m);
+    const core = it.lock ? `<div class="lock"><span>全コア+1</span><span>固定</span></div>`
+      : `<select onchange="chg('${sl.k}','core',this.value)"><option value="red" ${s.core==="red"?"selected":""}>赤</option><option value="blue" ${s.core==="blue"?"selected":""}>青</option><option value="yellow" ${s.core==="yellow"?"selected":""}>黄</option></select>`;
+    let a = "";
+    if(it.t === "exotic") a = `<div class="row"><div class="lock"><span>${it.tl||"固有"}</span><span>固定</span></div></div>`;
+    else {
+      a += it.fix ? `<div class="row"><div class="lock"><span>${it.fix}</span><span>固定</span></div></div>`
+        : `<div class="row"><label class="lbl">副1</label><div class="attr"><select onchange="chgAttr('${sl.k}','a1','v1',this.value)">${DB.minors.map(x=>`<option value="${x.id}" ${s.a1===x.id?"selected":""}>${x.n}</option>`).join("")}</select><input type="number" step="${m1.s}" value="${s.v1}" oninput="chgVal('${sl.k}','v1',+this.value||0)"><button class="sm" onclick="chg('${sl.k}','v1',${m1.max})">MAX</button></div></div>`;
+      if(it.t !== "gearset") a += `<div class="row"><label class="lbl">副2</label><div class="attr"><select onchange="chgAttr('${sl.k}','a2','v2',this.value)">${DB.minors.map(x=>`<option value="${x.id}" ${s.a2===x.id?"selected":""}>${x.n}</option>`).join("")}</select><input type="number" step="${m2.s}" value="${s.v2}" oninput="chgVal('${sl.k}','v2',+this.value||0)"><button class="sm" onclick="chg('${sl.k}','v2',${m2.max})">MAX</button></div></div>`;
+    }
+    const mod = sl.m ? `<div class="row"><label class="lbl">モッド</label><div class="attr"><select onchange="chgMod('${sl.k}',this.value)">${DB.mods.map(x=>`<option value="${x.id}" ${s.m===x.id?"selected":""}>${x.n}</option>`).join("")}</select><input type="number" step="${mm.s}" value="${s.vm}" ${s.m==="none"?"disabled":""} oninput="chgVal('${sl.k}','vm',+this.value||0)"><button class="sm" ${s.m==="none"?"disabled":""} onclick="chg('${sl.k}','vm',${mm.max})">MAX</button></div></div>` : "";
+    let tal = "";
+    if((sl.k==="chest" || sl.k==="backpack") && it.t !== "exotic"){
+      if(it.t === "gearset") tal = `<div class="row"><div class="lock"><span>${sl.k==="chest"?it.ct:it.bt}</span><span>固有</span></div></div>`;
+      else { const arr = sl.k==="chest"?DB.cTal:DB.bTal; tal = `<div class="row"><label class="lbl">タレント</label><select onchange="chg('${sl.k}','tl',this.value)">${arr.map(t=>`<option value="${t}" ${s.tl===t?"selected":""}>${t}</option>`).join("")}</select></div>`; }
+    }
+    box.insertAdjacentHTML("beforeend",`<div class="acc ${open.has(id)?"open":""}" id="${id}"><div class="acc-h" onclick="toggleAcc('${id}')"><div class="acc-l"><span class="kanji">${sl.j}</span><span class="dot ${s.core==="all"?"all":s.core}"></span><span class="sum">${it.n}</span></div><span>▼</span></div><div class="acc-b"><div class="row"><label class="lbl">${sl.n}</label><select onchange="chgItem('${sl.k}',this.value)">${opts(sl.k,s.item)}</select></div><div class="row"><label class="lbl">コア</label>${core}</div>${a}${mod}${tal}</div></div>`);
+  });
+}
+function chgItem(k,v){const it=DB.items[v],s=st.slots[k];s.item=v;s.core=it.c||"red";s.tl=it.t==="gearset"?(k==="chest"?it.ct:it.bt):(it.t==="exotic"?it.tl||"":s.tl);renderSlots();calc();}
+function chg(k,p,v){st.slots[k][p]=v;renderSlots();calc();}
+function chgVal(k,p,v){st.slots[k][p]=v;calc();}
+function chgAttr(k,a,v,id){const m=meta(DB.minors,id);st.slots[k][a]=id;st.slots[k][v]=m.max;renderSlots();calc();}
+function chgMod(k,id){const m=meta(DB.mods,id);st.slots[k].m=id;st.slots[k].vm=m.max;renderSlots();calc();}
+function onWatch(){st.watch.chc=Math.min(10,Math.max(0,+document.getElementById("w-chc").value||0));st.watch.chd=Math.min(20,Math.max(0,+document.getElementById("w-chd").value||0));document.getElementById("watch-sum").textContent=`率${st.watch.chc}/ダメ${st.watch.chd}`;calc();}
+function setW(k,v){document.getElementById("w-"+k).value=v;onWatch();}
+function onWpn(){st.wpn={main:wpn("main"),sub:wpn("sub"),hand:wpn("hand")};document.getElementById("wpn-sum").textContent=`${st.wpn.main}/${st.wpn.sub}/${st.wpn.hand}`;calc();}
+const wpn = k => document.getElementById("wpn-"+k).value;
+
+function compute(state){
+  const c={red:0,blue:0,yellow:0}, stat={wpn_dmg:0,chc:state.watch.chc,chd:state.watch.chd,hsd:0,wh:0,dta:0,pfe:0,haz_pro:0,skill_dmg:0,skill_haste:0};
+  const cnt={}, tals=[]; let ninja=0;
+  DB.slots.forEach(sl=>{
+    const s=state.slots[sl.k], it=DB.items[s.item]; if(!it) return;
+    if(s.item==="exo_ninja") ninja=1;
+    if(s.core==="all"){c.red++;c.blue++;c.yellow++;} else c[s.core]++;
+    if(s.core==="red"||s.core==="all") stat.wpn_dmg+=15;
+    const ref = it.t==="named"?it.ref:(it.t!=="exotic"?s.item:null);
+    if(ref) cnt[ref]=(cnt[ref]||0)+1;
+    if(it.st) Object.entries(it.st).forEach(([k,v])=>stat[k]=(stat[k]||0)+v);
+    if(it.t!=="exotic"){if(!it.fix)stat[s.a1]=(stat[s.a1]||0)+(+s.v1||0);if(it.t!=="gearset")stat[s.a2]=(stat[s.a2]||0)+(+s.v2||0);}
+    if(sl.m&&s.m!=="none") stat[s.m]=(stat[s.m]||0)+(+s.vm||0);
+    if(it.tl) tals.push(`[${sl.n}] ${it.n}: ${it.tl}`);
+    else if((sl.k==="chest"||sl.k==="backpack")&&s.tl&&s.tl!=="なし") tals.push(`[${sl.n}] ${s.tl}`);
+  });
+  if(ninja) Object.keys(cnt).forEach(k=>cnt[k]++);
+  const sets=[];
+  Object.entries(cnt).forEach(([id,n])=>{
+    const it=DB.items[id]; if(!it||!it.b) return;
+    const bs=it.b.map(([p,tx,o,wm])=>{const act=n>=p;if(act&&o)Object.entries(o).forEach(([k,v])=>k==="bonus_yellow"?c.yellow+=v:stat[k]=(stat[k]||0)+v);return{p,tx,act,wm};});
+    sets.push({it,n,bs});
+  });
+  return {c,stat,sets,ninja,tals};
+}
+function badges(wm){if(!wm)return"";return(wm.includes(st.wpn.main)?`<span class="wm wm-m">M</span>`:"")+(wm.includes(st.wpn.sub)?`<span class="wm wm-s">S</span>`:"")+(wm.includes(st.wpn.hand)?`<span class="wm wm-h">H</span>`:"");}
+function calc(){
+  const r=compute(st);
+  document.getElementById("c-red").textContent=r.c.red;document.getElementById("c-blue").textContent=r.c.blue;document.getElementById("c-yellow").textContent=Math.min(6,r.c.yellow);
+  const warn=r.stat.chc>60?` <span class="warn">(+${(r.stat.chc-60).toFixed(1)}%)</span>`:"";
+  const rows=[["武器ダメ",`+${r.stat.wpn_dmg.toFixed(1)}%`],["クリ率",`${Math.min(60,r.stat.chc).toFixed(1)}%${warn}`],["クリダメ",`+${r.stat.chd.toFixed(1)}%`],["HSD",`+${r.stat.hsd.toFixed(1)}%`],["WH",`+${r.stat.wh.toFixed(1)}%`],["DTA",`+${r.stat.dta.toFixed(1)}%`],["アーマー目安",(726000+r.c.blue*170000).toLocaleString()],["エリート防御",`+${r.stat.pfe.toFixed(1)}%`],["ヘイスト",`+${r.stat.skill_haste.toFixed(1)}%`]];
+  document.getElementById("stats-box").innerHTML=rows.map(([l,v])=>`<div class="srow"><span>${l}</span><b>${v}</b></div>`).join("");
+  document.getElementById("sets-box").innerHTML=r.sets.map(x=>`<div class="scard"><div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:3px"><span style="color:${x.it.t==="gearset"?"var(--gs)":"var(--y)"}">${x.it.n}</span><span>${x.n}部位${r.ninja?"(+1)":""}</span></div>${x.bs.map(b=>`<div class="bonus ${b.act?"":"off"}">${b.act?"✅":"⬜"} ${b.p}: ${b.tx} ${badges(b.wm)}</div>`).join("")}</div>`).join("");
+  document.getElementById("talents-box").innerHTML=r.tals.map(t=>`<div class="srow">${t}</div>`).join("")||`<div style="color:var(--sub)">なし</div>`;
+}
+function saveBuild(){const i=document.getElementById("build-name"),n=i.value.trim()||`ビルド${saved.length+1}`;saved.push({id:Date.now(),n,st:JSON.parse(JSON.stringify(st)),on:1});localStorage.setItem(KEY,JSON.stringify(saved));i.value="";renderSaved();toast("保存しました");}
+function loadB(id){const b=saved.find(x=>x.id===id);if(!b)return;st=JSON.parse(JSON.stringify(b.st));sync();toast("読込完了");}
+function delB(id){saved=saved.filter(x=>x.id!==id);localStorage.setItem(KEY,JSON.stringify(saved));renderSaved();}
+function togB(id){const b=saved.find(x=>x.id===id);if(b)b.on^=1;renderCmp();}
+function renderSaved(){
+  document.getElementById("saved-cnt").textContent=`${saved.length}件`;
+  document.getElementById("saved-list").innerHTML=saved.map(b=>`<div class="sitem"><label><input type="checkbox" ${b.on?"checked":""} onchange="togB(${b.id})"> ${b.n}</label><div style="display:flex;gap:4px"><button class="sm" onclick="loadB(${b.id})">読込</button><button class="sm" onclick="delB(${b.id})">削除</button></div></div>`).join("");
+  renderCmp();
+}
+function renderCmp(){
+  const t=saved.filter(b=>b.on),box=document.getElementById("compare-box");
+  if(!t.length){box.innerHTML="";return;}
+  box.innerHTML=`<table><tr><th>名前</th><th>赤/青/黄</th><th>率</th><th>ダメ</th></tr>${t.map(b=>{const r=compute(b.st);return`<tr><td>${b.n}</td><td>${r.c.red}/${r.c.blue}/${r.c.yellow}</td><td>${Math.min(60,r.stat.chc).toFixed(0)}%</td><td>+${r.stat.chd.toFixed(0)}%</td></tr>`;}).join("")}</table>`;
+}
+function copyShareUrl(){const u=`${location.origin}${location.pathname}#b=${btoa(unescape(encodeURIComponent(JSON.stringify(st))))}`;navigator.clipboard?.writeText(u).then(()=>toast("URLコピー完了"));}
+function resetAll(){st=defState();sync();toast("初期化しました");}
+function sync(){document.getElementById("w-chc").value=st.watch.chc;document.getElementById("w-chd").value=st.watch.chd;initWpn();onWatch();onWpn();renderSlots();calc();}
+try{if(location.hash.startsWith("#b="))st=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))));}catch{}
+try{saved=JSON.parse(localStorage.getItem(KEY)||"[]");}catch{}
+renderSaved();sync();
