@@ -37,8 +37,11 @@ select:disabled{opacity:.75;cursor:not-allowed}
 .step-grp{display:flex;gap:4px;align-items:center}
 .meter-box{background:var(--inp);border:1px solid var(--bd);border-radius:5px;padding:8px;margin-bottom:8px}
 .meter-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.78rem;margin-bottom:6px;flex-wrap:wrap}
-.meter-track{height:12px;background:#1f2630;border-radius:999px;overflow:hidden;border:1px solid var(--bd);margin-bottom:8px}
-.meter-fill{height:100%;width:100%;background:linear-gradient(90deg,var(--ac),#ffa24c);transition:width .15s}
+.meter-ctrl{display:flex;align-items:center;gap:4px}
+.meter-ctrl input[type=number]{width:68px;padding:4px 6px;font-size:.8rem;text-align:center}
+.meter-max{color:var(--sub);font-weight:700;white-space:nowrap}
+.meter-track{height:16px;background:#1f2630;border-radius:999px;overflow:hidden;border:1px solid var(--bd);cursor:pointer;touch-action:manipulation}
+.meter-fill{height:100%;width:100%;background:linear-gradient(90deg,var(--ac),#ffa24c);transition:width .15s;pointer-events:none}
 .lock{background:rgba(255,255,255,.04);border:1px dashed var(--bd);padding:6px 8px;border-radius:4px;font-size:.8rem;display:flex;justify-content:space-between;gap:6px}
 .cores{display:flex;gap:8px}.cbox{flex:1;background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:6px;text-align:center}
 .srow{display:flex;justify-content:space-between;gap:8px;padding:5px 4px;border-bottom:1px solid rgba(48,54,61,.6);font-size:.85rem;overflow-wrap:anywhere}
@@ -92,18 +95,14 @@ th{background:var(--inp);color:var(--ac)}
           <div class="meter-box">
             <div class="meter-top">
               <span>ウォッチレベル</span>
-              <b id="w-meter-pct">1000 / 1000</b>
-            </div>
-            <div class="meter-track"><div class="meter-fill" id="w-meter-fill"></div></div>
-            <div class="w-attr">
-              <span class="w-lbl">レベル (MAX 1000)</span>
-              <input id="w-lv" type="number" min="0" max="1000" step="10" value="1000" oninput="onWatchLv(this.value)">
-              <div class="step-grp">
-                <button class="sm" onclick="stepWatchLv(-10)">-10</button>
-                <button class="sm" onclick="stepWatchLv(10)">+10</button>
-                <button class="sm" onclick="setWatchMax()">MAX</button>
+              <div class="meter-ctrl">
+                <button class="sm" onclick="stepWatchLv(-10)">-</button>
+                <input id="w-lv" type="number" min="0" max="1000" step="10" value="1000" oninput="onWatchLv(this.value)">
+                <span class="meter-max">/ 1000</span>
+                <button class="sm" onclick="stepWatchLv(10)">+</button>
               </div>
             </div>
+            <div class="meter-track" onclick="onWatchMeterClick(event)"><div class="meter-fill" id="w-meter-fill"></div></div>
           </div>
           <div class="row">
             <div class="w-attr">
