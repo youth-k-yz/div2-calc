@@ -48,21 +48,53 @@
     const win = window.open("", "_blank");
     if (!win) { if (typeof toast === "function") toast("ポップアップを許可してね"); return; }
 
-    const items = targets.map(b => ({ b, r: compute(b.st), d: diagnose(compute(b.st)) }));
-    const diag = items.map(({ b, d }) => `<div class="dc"><b>${esc(b.n)}</b> [${esc(d.role)}]<ul>${d.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>`).join("");
+    const items = targets.map(b => { const r = compute(b.st); return { b, r, d: diagnose(r) }; });
+    const diag = items.map(({ b, d }) => `<div class="dc"><b>${esc(b.n)}</b> <span class="tag">${esc(d.role)}</span><ul>${d.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>`).join("");
     const cols = items.map(({ b, r }) => {
       const armor = (726000 + r.c.blue * 170000).toLocaleString();
-      const rows = [["コア",`${r.c.red}/${r.c.blue}/${Math.min(6,r.c.yellow)}`],["盾",armor],["武器",`+${r.stat.wpn_dmg.toFixed(1)}%`],["率",`${Math.min(60,r.stat.chc).toFixed(1)}%`],["ダメ",`+${r.stat.chd.toFixed(1)}%`],["エリート防",`+${r.stat.pfe.toFixed(1)}%`]];
+      const rows = [
+        ["コア", `${r.c.red}/${r.c.blue}/${Math.min(6, r.c.yellow)}`],
+        ["盾", armor],
+        ["武器", `+${r.stat.wpn_dmg.toFixed(1)}%`],
+        ["率", `${Math.min(60, r.stat.chc).toFixed(1)}%`],
+        ["ダメ", `+${r.stat.chd.toFixed(1)}%`],
+        ["エリート防", `+${r.stat.pfe.toFixed(1)}%`]
+      ];
       const slots = DB.slots.map(sl => {
         const s = b.st.slots?.[sl.k] || {}, it = DB.items[s.item] || DB.items.aces;
         return `<div class="sl">${sl.j} ${coreEmoji(s.core)} ${esc(it.n)}</div>`;
       }).join("");
-      return `<section class="col"><h2>${esc(b.n)}</h2><table>${rows.map(([k,v])=>`<tr><th>${k}</th><td>${v}</td></tr>`).join("")}</table>${slots}</section>`;
+      return `<section class="col"><h2>${esc(b.n)}</h2><table>${rows.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("")}</table>${slots}</section>`;
     }).join("");
 
     const promptJson = safeJson("ディビジョン2のビルド比較・AI診断をお願いします。\n\n" + makePrompt(targets));
+    const css = [
+      "*{box-sizing:border-box}",
+      "html,body{max-width:100%;overflow-x:hidden;background:#0e1116;color:#e6edf3;font-family:sans-serif;font-size:15px;line-height:1.45;padding:12px;margin:0;-webkit-text-size-adjust:100%}",
+      ".top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}",
+      "button{background:#ff6b00;color:#fff;border:0;border-radius:6px;padding:8px 12px;font-weight:700;font-size:14px;cursor:pointer}",
+      ".dg{display:grid;grid-template-columns:1fr;gap:8px;margin-bottom:12px}",
+      ".dc,.col,.sl{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:10px}",
+      ".tag{font-size:12px;color:#ff6b00;margin-left:6px}",
+      ".dc ul{margin:6px 0 0;padding-left:18px;font-size:13px;color:#8b949e}",
+      ".scroll{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px;-webkit-overflow-scrolling:touch;max-width:100%}",
+      ".col{flex:0 0 min(84vw,320px);min-width:0;border-top:3px solid #ff6b00}",
+      "h2{font-size:16px;margin:0 0 8px}",
+      "table{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:8px}",
+      "th,td{border:1px solid #30363d;padding:5px 7px;text-align:left}",
+      "th{color:#8b949e;width:42%}",
+      ".sl{background:#1f2630;margin-bottom:6px;font-size:13px;padding:7px 8px}"
+    ].join("");
+
     win.document.open();
-    win.document.write(`<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>比較</title><style>body{background:#0e1116;color:#e6edf3;font-family:sans-serif;font-size:13px;padding:12px;margin:0}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}button{background:#ff6b00;color:#fff;border:0;border-radius:5px;padding:6px 10px;font-weight:700}.dg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-bottom:10px}.dc,.col,.sl{background:#161b22;border:1px solid #30363d;border-radius:6px;padding:7px}.scroll{display:flex;gap:10px;overflow-x:auto}.col{flex:0 0 250px;border-top:3px solid #ff6b00}table{width:100%;border-collapse:collapse;font-size:.76rem;margin-bottom:6px}th,td{border:1px solid #30363d;padding:3px 5px;text-align:left}.sl{background:#1f2630;margin-bottom:4px;font-size:.76rem}</style></head><body><div class="top"><b>比較 (${targets.length}件)</b><button id="cp">AI診断用コピー</button></div><div class="dg">${diag}</div><div class="scroll">${cols}</div><script>const t=${promptJson};document.getElementById("cp").onclick=async()=>{try{await navigator.clipboard.writeText(t);alert("コピー完了");}catch{alert("手動コピーしてね");}};<\/script></body></html>`);
+    win.document.write(
+      `<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>比較</title><style>${css}</style></head><body>` +
+      `<div class="top"><b>比較 (${targets.length}件)</b><button id="cp" type="button">AI診断用コピー</button></div>` +
+      `<div class="dg">${diag}</div>` +
+      `<div class="scroll">${cols}</div>` +
+      `<script>const t=${promptJson};document.getElementById("cp").onclick=async()=>{try{await navigator.clipboard.writeText(t);alert("コピー完了");}catch{alert("手動コピーしてね");}};<\/script>` +
+      `</body></html>`
+    );
     win.document.close();
   };
 })();
