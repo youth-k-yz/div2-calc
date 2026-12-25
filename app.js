@@ -18,12 +18,19 @@ const toast = m => { const t = document.getElementById("toast"); t.textContent =
 const meta = (arr, id) => arr.find(x => x.id === id) || arr[0];
 const wpnName = id => id === "pistol" ? "ピストル" : ((DB.wpns.find(x => x.id === id) || {}).n || id);
 const round1 = n => Math.round(n * 10) / 10;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 
 function coreEmoji(core){
   if(core === "all") return "🌈";
   if(core === "blue") return "🔵";
   if(core === "yellow") return "🟡";
   return "🔴";
+}
+function coreLabel(core){
+  if(core === "all") return "全コア";
+  if(core === "blue") return "青";
+  if(core === "yellow") return "黄";
+  return "赤";
 }
 
 function syncWatchUI(){
@@ -217,20 +224,108 @@ function calc(){
 function saveBuild(){const i=document.getElementById("build-name"),n=i.value.trim()||`ビルド${saved.length+1}`;saved.push({id:Date.now(),n,st:JSON.parse(JSON.stringify(st)),on:1});localStorage.setItem(KEY,JSON.stringify(saved));i.value="";renderSaved();toast("保存しました");}
 function loadB(id){const b=saved.find(x=>x.id===id);if(!b)return;st=JSON.parse(JSON.stringify(b.st));sync();toast("読込完了");}
 function delB(id){saved=saved.filter(x=>x.id!==id);localStorage.setItem(KEY,JSON.stringify(saved));renderSaved();}
-function togB(id){const b=saved.find(x=>x.id===id);if(b)b.on^=1;renderCmp();}
+function togB(id){const b=saved.find(x=>x.id===id);if(b)b.on^=1;localStorage.setItem(KEY,JSON.stringify(saved));renderCmp();}
 function renderSaved(){
   document.getElementById("saved-cnt").textContent=`${saved.length}件`;
-  document.getElementById("saved-list").innerHTML=saved.map(b=>`<div class="sitem"><label><input type="checkbox" ${b.on?"checked":""} onchange="togB(${b.id})"> ${b.n}</label><div style="display:flex;gap:4px"><button class="sm" onclick="loadB(${b.id})">読込</button><button class="sm" onclick="delB(${b.id})">削除</button></div></div>`).join("");
+  document.getElementById("saved-list").innerHTML=saved.map(b=>`<div class="sitem"><label><input type="checkbox" ${b.on?"checked":""} onchange="togB(${b.id})"> ${esc(b.n)}</label><div style="display:flex;gap:4px"><button class="sm" onclick="loadB(${b.id})">読込</button><button class="sm" onclick="delB(${b.id})">削除</button></div></div>`).join("");
   renderCmp();
 }
 function renderCmp(){
   const t=saved.filter(b=>b.on),box=document.getElementById("compare-box");
-  if(!t.length){box.innerHTML="";return;}
-  box.innerHTML=`<table><tr><th>名前</th><th>赤/青/黄</th><th>率</th><th>ダメ</th></tr>${t.map(b=>{const r=compute(b.st);return`<tr><td>${b.n}</td><td>${r.c.red}/${r.c.blue}/${r.c.yellow}</td><td>${Math.min(60,r.stat.chc).toFixed(0)}%</td><td>+${r.stat.chd.toFixed(0)}%</td></tr>`;}).join("")}</table>`;
+  if(!t.length){box.innerHTML=`<div style="color:var(--sub);font-size:.78rem">比較するビルドにチェックを入れてね</div>`;return;}
+  box.innerHTML=`<div class="cmp-bar"><span>選択中: ${t.length}件</span><button class="pri sm" onclick="openCompareTab()">別タブで比較</button></div>`;
 }
-function copyShareUrl(){const u=`${location.origin}${location.pathname}#b=${btoa(unescape(encodeURIComponent(JSON.stringify(st))))}`;navigator.clipboard?.writeText(u).then(()=>toast("URLコピー完了"));}
-function resetAll(){if(location.hash.startsWith("#b="))history.replaceState(null,"",location.pathname+location.search);st=defState();sync();toast("初期化しました");}
-function sync(){if(typeof st.watch.lv!=="number")st.watch.lv=WATCH_MAX.lv;initWpn();syncWatchUI();onWpn();renderSlots();calc();}
-try{if(location.hash.startsWith("#b=")){const p=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))));if(p&&p.slots)st=p;}}catch{}
-try{saved=JSON.parse(localStorage.getItem(KEY)||"[]");}catch{}
-renderSaved();sync();
+function slotSummaryHtml(state, sl){
+  const s = state.slots[sl.k] || {};
+  const it = DB.items[s.item] || DB.items.aces;
+  const lines = [];
+  if(it.t === "exotic"){
+    if(it.tl) lines.push(`固有: ${it.tl}`);
+  } else {
+    if(it.fix) lines.push(`固定: ${it.fix}`);
+    else {
+      const m1 = meta(DB.minors, s.a1);
+      lines.push(`副1: ${m1.n} ${s.v1}%`);
+      if(it.t !== "gearset"){
+        const m2 = meta(DB.minors, s.a2);
+        lines.push(`副2: ${m2.n} ${s.v2}%`);
+      }
+    }
+  }
+  if(sl.m && s.m && s.m !== "none"){
+    const mm = meta(DB.mods, s.m);
+    lines.push(`モッド: ${mm.n} ${s.vm}%`);
+  }
+  if((sl.k === "chest" || sl.k === "backpack") && it.t !== "exotic"){
+    const tl = it.t === "gearset" ? (sl.k === "chest" ? it.ct : it.bt) : s.tl;
+    if(tl && tl !== "なし") lines.push(`タレント: ${tl}`);
+  }
+  return `<div class="slot-box"><div class="slot-h"><span class="kanji">${sl.j}</span> ${coreEmoji(s.core)} <b>${esc(it.n)}</b> <span class="muted">(${coreLabel(s.core)})</span></div><div class="slot-lines">${lines.map(x=>`<div>${esc(x)}</div>`).join("")}</div></div>`;
+}
+function openCompareTab(){
+  const targets = saved.filter(b => b.on);
+  if(!targets.length){ toast("比較するビルドにチェックを入れてね"); return; }
+  const win = window.open("", "_blank");
+  if(!win){ toast("ポップアップを許可してね"); return; }
+
+  const cols = targets.map(b=>{
+    const r = compute(b.st);
+    const yCap = Math.min(6, r.c.yellow);
+    const chcCap = Math.min(60, r.stat.chc);
+    const armor = (726000 + r.c.blue * 170000).toLocaleString();
+    const wpnTxt = `${wpnName(b.st.wpn?.main||"ar")} / ${wpnName(b.st.wpn?.sub||"rifle")} / ピストル`;
+    const statRows = [
+      ["コア", `${r.c.red}赤 / ${r.c.blue}青 / ${yCap}黄`],
+      ["アーマー目安", armor],
+      ["武器ダメ", `+${r.stat.wpn_dmg.toFixed(1)}%`],
+      ["クリ率", `${chcCap.toFixed(1)}%`],
+      ["クリダメ", `+${r.stat.chd.toFixed(1)}%`],
+      ["ヘッドショット", `+${r.stat.hsd.toFixed(1)}%`],
+      ["武器ハンドリング", `+${r.stat.wh.toFixed(1)}%`],
+      ["アーマーダメ", `+${r.stat.dta.toFixed(1)}%`],
+      ["エリート防御", `+${r.stat.pfe.toFixed(1)}%`],
+      ["スキルヘイスト", `+${r.stat.skill_haste.toFixed(1)}%`]
+    ];
+    const setsHtml = r.sets.map(x=>{
+      const actBs = x.bs.filter(bs=>bs.act).map(bs=>`<li>${bs.p}セット: ${esc(bs.tx)}</li>`).join("");
+      return `<div class="set-box"><div class="set-h"><b>${esc(x.it.n)}</b><span>${r.ninja?`${x.effN}部位(${x.n}+1)`:`${x.n}部位`}</span></div>${actBs?`<ul>${actBs}</ul>`:`<div class="muted">発動なし</div>`}</div>`;
+    }).join("") || `<div class="muted">セット効果なし</div>`;
+    const slotsHtml = DB.slots.map(sl => slotSummaryHtml(b.st, sl)).join("");
+
+    return `<section class="col">
+      <h2>${esc(b.n)}</h2>
+      <div class="meta">武器: ${esc(wpnTxt)}</div>
+      <h3>ステータス</h3>
+      <table class="stbl">${statRows.map(([k,v])=>`<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join("")}</table>
+      <h3>セット効果</h3>
+      ${setsHtml}
+      <h3>装備（6部位）</h3>
+      ${slotsHtml}
+    </section>`;
+  }).join("");
+
+  const html = `<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ビルド比較 (${targets.length}件)</title>
+<style>
+:root{--bg:#0e1116;--panel:#161b22;--card:#1f2630;--bd:#30363d;--tx:#e6edf3;--sub:#8b949e;--ac:#ff6b00}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font-family:sans-serif;font-size:13px;padding:12px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+h1{font-size:1rem;color:var(--ac)}
+.hint{color:var(--sub);font-size:.78rem}
+.scroll{display:flex;gap:12px;overflow-x:auto;padding-bottom:14px;align-items:flex-start;-webkit-overflow-scrolling:touch}
+.col{flex:0 0 290px;min-width:290px;background:var(--panel);border:1px solid var(--bd);border-top:3px solid var(--ac);border-radius:6px;padding:10px}
+.col h2{font-size:.98rem;margin-bottom:4px}
+.meta{color:var(--sub);font-size:.76rem;margin-bottom:10px}
+.col h3{font-size:.82rem;color:var(--ac);border-bottom:1px solid var(--bd);padding-bottom:4px;margin:10px 0 6px}
+.stbl{width:100%;border-collapse:collapse;font-size:.78rem}
+.stbl th,.stbl td{border:1px solid var(--bd);padding:4px 6px;text-align:left}
+.stbl th{color:var(--sub);background:var(--card);width:46%}
+.set-box{background:var(--card);border:1px solid var(--bd);border-radius:5px;padding:7px;margin-bottom:6px}
+.set-h{display:flex;justify-content:space-between;gap:6px;font-size:.8rem;margin-bottom:4px}
+.set-box ul{padding-left:16px;font-size:.75rem;line-height:1.45}
+.slot-box{background:var(--card);border:1px solid var(--bd);border-radius:5px;padding:7px;marg
