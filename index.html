@@ -33,13 +33,18 @@ select,input[type=text],input[type=number]{width:100%;min-width:0;background:var
 .attr{display:grid;grid-template-columns:minmax(0,1fr) 72px auto;gap:6px;align-items:center}
 .lock{background:rgba(255,255,255,.04);border:1px dashed var(--bd);padding:6px 8px;border-radius:4px;font-size:.8rem;display:flex;justify-content:space-between;gap:6px}
 .cores{display:flex;gap:8px}.cbox{flex:1;background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:6px;text-align:center}
-.srow{display:flex;justify-content:space-between;gap:8px;padding:5px 4px;border-bottom:1px solid rgba(48,54,61,.6);font-size:.85rem}
+.srow{display:flex;justify-content:space-between;gap:8px;padding:5px 4px;border-bottom:1px solid rgba(48,54,61,.6);font-size:.85rem;overflow-wrap:anywhere}
 .srow:last-child{border:none}
-.scard{background:var(--card);border:1px solid var(--bd);border-radius:5px;padding:8px;margin-bottom:6px}
-.bonus{font-size:.8rem;padding:2px 0;display:flex;flex-wrap:wrap;gap:4px}
-.off{opacity:.5}
-.wm{font-size:.68rem;padding:0 5px;border-radius:3px;color:#fff;font-weight:700}
-.wm-m{background:var(--r)}.wm-s{background:#ca8a04}.wm-h{background:var(--b)}
+.scard{background:var(--card);border:1px solid var(--bd);border-radius:5px;padding:8px;margin-bottom:6px;overflow-wrap:anywhere}
+.scard-h{display:flex;justify-content:space-between;gap:8px;font-weight:700;margin-bottom:4px;flex-wrap:wrap}
+.bonus{font-size:.8rem;line-height:1.45;padding:3px 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.b-ico{flex-shrink:0}
+.b-txt{flex:1 1 180px;min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.off{opacity:.55}
+.wm{font-size:.7rem;line-height:1.2;padding:2px 6px;border-radius:4px;font-weight:700;white-space:nowrap}
+.wm-m{background:rgba(255,77,77,.18);border:1px solid var(--r);color:#ff9b9b}
+.wm-s{background:rgba(234,179,8,.18);border:1px solid var(--y);color:#fde047}
+.wm-h{background:rgba(59,130,246,.2);border:1px solid var(--b);color:#93c5fd}
 .save-row{display:flex;gap:6px;margin-bottom:8px}
 .sitem{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;background:var(--inp);border:1px solid var(--bd);padding:6px;border-radius:4px;margin-bottom:6px}
 table{width:100%;border-collapse:collapse;font-size:.72rem;table-layout:fixed;margin-top:8px}
@@ -77,11 +82,11 @@ th{background:var(--inp);color:var(--ac)}
         </div>
       </div>
       <div class="acc" id="acc-wpn">
-        <div class="acc-h" onclick="toggleAcc('acc-wpn')"><div class="acc-l"><span class="sum">武器3枠</span></div><span id="wpn-sum" style="color:var(--sub);font-size:.78rem">AR/Rifle/Pistol</span></div>
+        <div class="acc-h" onclick="toggleAcc('acc-wpn')"><div class="acc-l"><span class="sum">武器3枠</span></div><span id="wpn-sum" style="color:var(--sub);font-size:.78rem">AR / ライフル / ピストル</span></div>
         <div class="acc-b">
           <div class="row"><label class="lbl">メイン</label><select id="wpn-main" onchange="onWpn()"></select></div>
           <div class="row"><label class="lbl">サブ</label><select id="wpn-sub" onchange="onWpn()"></select></div>
-          <div class="row"><label class="lbl">ハンド</label><select id="wpn-hand" onchange="onWpn()"></select></div>
+          <div class="row"><label class="lbl">ピストル</label><select id="wpn-hand" onchange="onWpn()"></select></div>
         </div>
       </div>
       <div id="slots-box"></div>
