@@ -57,9 +57,9 @@ window.DIV2_DB = {
     fenris:{n:"フェンリス",t:"brand",c:"red",b:[[1,"ARダメ+10%",{ar_dmg:10},["ar"]]]},
     overlord:{n:"オーバーロード",t:"brand",c:"red",b:[[1,"ライフルダメ+10%",{rifle_dmg:10},["rifle"]],[3,"武器ハンドリング+30%",{wh:30}]]},
     petrov:{n:"ペトロフ",t:"brand",c:"red",b:[[1,"LMGダメ+10%",{lmg_dmg:10},["lmg"]],[2,"武器ハンドリング+15%",{wh:15}]]},
-    palisade:{n:"パリセイド",t:"brand",c:"blue",b:[[2,"エリート防御+24%",{pfe:24}],[3,"黄コア+1",{bonus_yellow:1}]]},
+    palisade:{n:"パリセイド",t:"brand",c:"blue",b:[[1,"キル時アーマー回復+10%",{}],[2,"エリート防御+24%",{pfe:24}],[3,"黄コア+1",{bonus_yellow:1}]]},
     brazos:{n:"ブラゾス",t:"brand",c:"blue",b:[[1,"スキルヘイスト+10%",{skill_haste:10}],[2,"黄コア+1",{bonus_yellow:1}]]},
-    gila:{n:"ギラ",t:"brand",c:"blue",b:[[2,"最大アーマー/ライフ+60%",{}]]},
+    gila:{n:"ギラ",t:"brand",c:"blue",b:[[1,"最大アーマー+5%",{}],[2,"最大アーマー/ライフ+60%",{}]]},
     hanau:{n:"ハナウ",t:"brand",c:"yellow",b:[[1,"スキルヘイスト+10%",{skill_haste:10}],[2,"スキルダメ+10%",{skill_dmg:10}],[3,"武器ダメ+5%",{wpn_dmg:5}]]},
     aces:{n:"エース＆エイト",t:"gearset",c:"red",ct:"ノーリミット",bt:"エース・イン・ザ・ホール",b:[
       [2,"MMR/ライフルダメ+15%",{mmr_dmg:15,rifle_dmg:15},["mmr","rifle"]],
