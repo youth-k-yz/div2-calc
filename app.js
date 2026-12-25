@@ -64,6 +64,12 @@ function setW(k,v){document.getElementById("w-"+k).value=v;onWatch();}
 function onWpn(){st.wpn={main:wpn("main"),sub:wpn("sub"),hand:wpn("hand")};document.getElementById("wpn-sum").textContent=`${wpnName(st.wpn.main)} / ${wpnName(st.wpn.sub)} / ${wpnName(st.wpn.hand)}`;calc();}
 const wpn = k => document.getElementById("wpn-"+k).value;
 
+function talDesc(slotKey, it, name){
+  if(it && it.td) return it.td;
+  if(slotKey === "chest") return (DB.cTalDesc && DB.cTalDesc[name]) || "";
+  if(slotKey === "backpack") return (DB.bTalDesc && DB.bTalDesc[name]) || "";
+  return "";
+}
 function compute(state){
   const c={red:0,blue:0,yellow:0}, stat={wpn_dmg:0,chc:state.watch.chc,chd:state.watch.chd,hsd:0,wh:0,dta:0,pfe:0,haz_pro:0,skill_dmg:0,skill_haste:0};
   const cnt={}, tals=[]; let ninja=0;
@@ -77,8 +83,11 @@ function compute(state){
     if(it.st) Object.entries(it.st).forEach(([k,v])=>stat[k]=(stat[k]||0)+v);
     if(it.t!=="exotic"){if(!it.fix)stat[s.a1]=(stat[s.a1]||0)+(+s.v1||0);if(it.t!=="gearset")stat[s.a2]=(stat[s.a2]||0)+(+s.v2||0);}
     if(sl.m&&s.m!=="none") stat[s.m]=(stat[s.m]||0)+(+s.vm||0);
-    if(it.tl) tals.push(`[${sl.n}] ${it.n}: ${it.tl}`);
-    else if((sl.k==="chest"||sl.k==="backpack")&&s.tl&&s.tl!=="なし") tals.push(`[${sl.n}] ${s.tl}`);
+    if(it.tl){
+      tals.push({slot:sl.n,name:`${it.n}: ${it.tl}`,desc:talDesc(sl.k,it,it.tl)});
+    } else if((sl.k==="chest"||sl.k==="backpack")&&s.tl&&s.tl!=="なし"){
+      tals.push({slot:sl.n,name:s.tl,desc:talDesc(sl.k,null,s.tl)});
+    }
   });
   if(ninja) Object.keys(cnt).forEach(k=>cnt[k]++);
   const sets=[];
@@ -92,9 +101,9 @@ function compute(state){
 function badges(wm){
   if(!wm || !wm.length) return "";
   const tags=[];
-  if(wm.includes(st.wpn.main)) tags.push(`<span class="wm wm-m" title="メイン">メイン: ${wpnName(st.wpn.main)}</span>`);
-  if(wm.includes(st.wpn.sub)) tags.push(`<span class="wm wm-s" title="サブ">サブ: ${wpnName(st.wpn.sub)}</span>`);
-  if(wm.includes(st.wpn.hand)) tags.push(`<span class="wm wm-h" title="ピストル">ピストル: ${wpnName(st.wpn.hand)}</span>`);
+  if(wm.includes(st.wpn.main)) tags.push(`<span class="wm wm-m">メイン: ${wpnName(st.wpn.main)}</span>`);
+  if(wm.includes(st.wpn.sub)) tags.push(`<span class="wm wm-s">サブ: ${wpnName(st.wpn.sub)}</span>`);
+  if(wm.includes(st.wpn.hand)) tags.push(`<span class="wm wm-h">ピストル: ${wpnName(st.wpn.hand)}</span>`);
   return tags.join("");
 }
 function calc(){
@@ -104,7 +113,7 @@ function calc(){
   const rows=[["武器ダメ",`+${r.stat.wpn_dmg.toFixed(1)}%`],["クリ率",`${Math.min(60,r.stat.chc).toFixed(1)}%${warn}`],["クリダメ",`+${r.stat.chd.toFixed(1)}%`],["ヘッドショットダメ",`+${r.stat.hsd.toFixed(1)}%`],["武器ハンドリング",`+${r.stat.wh.toFixed(1)}%`],["アーマーダメ",`+${r.stat.dta.toFixed(1)}%`],["アーマー目安",(726000+r.c.blue*170000).toLocaleString()],["エリート防御",`+${r.stat.pfe.toFixed(1)}%`],["スキルヘイスト",`+${r.stat.skill_haste.toFixed(1)}%`]];
   document.getElementById("stats-box").innerHTML=rows.map(([l,v])=>`<div class="srow"><span>${l}</span><b>${v}</b></div>`).join("");
   document.getElementById("sets-box").innerHTML=r.sets.map(x=>`<div class="scard"><div class="scard-h"><span style="color:${x.it.t==="gearset"?"var(--gs)":"var(--y)"}">${x.it.n}</span><span>${x.n}部位${r.ninja?"(+1)":""}</span></div>${x.bs.map(b=>`<div class="bonus ${b.act?"":"off"}"><span class="b-ico">${b.act?"✅":"⬜"}</span><span class="b-txt">${b.p}セット: ${b.tx}</span>${badges(b.wm)}</div>`).join("")}</div>`).join("");
-  document.getElementById("talents-box").innerHTML=r.tals.map(t=>`<div class="srow">${t}</div>`).join("")||`<div style="color:var(--sub)">なし</div>`;
+  document.getElementById("talents-box").innerHTML=r.tals.map(t=>`<div class="tcard"><div class="t-head">[${t.slot}] ${t.name}</div>${t.desc?`<div class="t-desc">${t.desc}</div>`:""}</div>`).join("")||`<div style="color:var(--sub)">なし</div>`;
 }
 function saveBuild(){const i=document.getElementById("build-name"),n=i.value.trim()||`ビルド${saved.length+1}`;saved.push({id:Date.now(),n,st:JSON.parse(JSON.stringify(st)),on:1});localStorage.setItem(KEY,JSON.stringify(saved));i.value="";renderSaved();toast("保存しました");}
 function loadB(id){const b=saved.find(x=>x.id===id);if(!b)return;st=JSON.parse(JSON.stringify(b.st));sync();toast("読込完了");}
