@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Div2 ビルド計算機 (軽量版)</title>
+<style>
+:root{--bg:#0e1116;--panel:#161b22;--card:#1f2630;--inp:#0d1117;--bd:#30363d;--tx:#e6edf3;--sub:#8b949e;--ac:#ff6b00;--r:#ff4d4d;--b:#3b82f6;--y:#eab308;--gs:#10b981}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{overflow-x:hidden;max-width:100%;background:var(--bg);color:var(--tx);font-family:sans-serif;font-size:14px;padding:10px}
+.wrap{max-width:1100px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--bd);border-left:4px solid var(--ac);border-radius:6px;padding:10px 12px;margin-bottom:12px}
+h1{font-size:1rem}
+button{cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:6px 10px;border-radius:5px;font-weight:700}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff}
+button.sm{padding:4px 8px;font-size:.75rem}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media(min-width:860px){.grid{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:start}}
+.panel{background:var(--panel);border:1px solid var(--bd);border-radius:6px;padding:10px;margin-bottom:10px;min-width:0}
+.title{font-weight:700;color:var(--ac);border-bottom:1px solid var(--bd);padding-bottom:5px;margin-bottom:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}
+.acc{border:1px solid var(--bd);border-radius:6px;background:var(--card);margin-bottom:8px;overflow:hidden}
+.acc-h{padding:10px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;gap:8px}
+.acc-l{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.kanji{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;background:var(--inp);border:1px solid var(--bd);border-radius:4px;font-weight:800;flex-shrink:0}
+.dot{width:11px;height:11px;border-radius:50%;flex-shrink:0}
+.r{background:var(--r)}.b{background:var(--b)}.y{background:var(--y)}.all{background:conic-gradient(var(--r) 0 120deg,var(--b) 120deg 240deg,var(--y) 240deg 360deg)}
+.sum{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.acc-b{display:none;padding:10px;border-top:1px solid var(--bd);background:#181e26}
+.acc.open .acc-b{display:block}
+.row{margin-bottom:8px}.row:last-child{margin-bottom:0}
+label.lbl{display:block;font-size:.76rem;color:var(--sub);margin-bottom:3px}
+select,input[type=text],input[type=number]{width:100%;min-width:0;background:var(--inp);border:1px solid var(--bd);color:var(--tx);padding:7px;border-radius:4px;font-size:.86rem}
+.attr{display:grid;grid-template-columns:minmax(0,1fr) 72px auto;gap:6px;align-items:center}
+.lock{background:rgba(255,255,255,.04);border:1px dashed var(--bd);padding:6px 8px;border-radius:4px;font-size:.8rem;display:flex;justify-content:space-between;gap:6px}
+.cores{display:flex;gap:8px}.cbox{flex:1;background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:6px;text-align:center}
+.srow{display:flex;justify-content:space-between;gap:8px;padding:5px 4px;border-bottom:1px solid rgba(48,54,61,.6);font-size:.85rem}
+.srow:last-child{border:none}
+.scard{background:var(--card);border:1px solid var(--bd);border-radius:5px;padding:8px;margin-bottom:6px}
+.bonus{font-size:.8rem;padding:2px 0;display:flex;flex-wrap:wrap;gap:4px}
+.off{opacity:.5}
+.wm{font-size:.68rem;padding:0 5px;border-radius:3px;color:#fff;font-weight:700}
+.wm-m{background:var(--r)}.wm-s{background:#ca8a04}.wm-h{background:var(--b)}
+.save-row{display:flex;gap:6px;margin-bottom:8px}
+.sitem{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;background:var(--inp);border:1px solid var(--bd);padding:6px;border-radius:4px;margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:.72rem;table-layout:fixed;margin-top:8px}
+th,td{border:1px solid var(--bd);padding:4px;word-break:break-word}
+th{background:var(--inp);color:var(--ac)}
+.warn{color:#ff6b6b;font-size:.75rem;font-weight:700}
+.toast{position:fixed;bottom:16px;right:16px;background:var(--ac);color:#fff;padding:8px 14px;border-radius:6px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;z-index:99}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Div2 ビルド計算機 <span style="color:var(--ac);font-size:.75rem">Spearfall</span></h1>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+      <button class="pri" onclick="copyShareUrl()">URL共有</button>
+      <button onclick="resetAll()">初期化</button>
+    </div>
+  </header>
+  <div class="grid">
+    <div style="min-width:0">
+      <div class="acc" id="acc-builds">
+        <div class="acc-h" onclick="toggleAcc('acc-builds')"><div class="acc-l"><span class="sum">保存・比較</span></div><span id="saved-cnt" style="color:var(--sub);font-size:.78rem">0件</span></div>
+        <div class="acc-b">
+          <div class="save-row"><input id="build-name" type="text" placeholder="ビルド名"><button class="pri" onclick="saveBuild()">保存</button></div>
+          <div id="saved-list"></div>
+          <div id="compare-box"></div>
+        </div>
+      </div>
+      <div class="acc" id="acc-watch">
+        <div class="acc-h" onclick="toggleAcc('acc-watch')"><div class="acc-l"><span class="sum">SHDウォッチ</span></div><span id="watch-sum" style="color:var(--sub);font-size:.78rem">率10/ダメ20</span></div>
+        <div class="acc-b">
+          <div class="row"><label class="lbl">クリ率 (最大10%)</label><div class="attr"><span>攻撃</span><input id="w-chc" type="number" min="0" max="10" step=".5" value="10" oninput="onWatch()"><button class="sm" onclick="setW('chc',10)">MAX</button></div></div>
+          <div class="row"><label class="lbl">クリダメ (最大20%)</label><div class="attr"><span>攻撃</span><input id="w-chd" type="number" min="0" max="20" step="1" value="20" oninput="onWatch()"><button class="sm" onclick="setW('chd',20)">MAX</button></div></div>
+        </div>
+      </div>
+      <div class="acc" id="acc-wpn">
+        <div class="acc-h" onclick="toggleAcc('acc-wpn')"><div class="acc-l"><span class="sum">武器3枠</span></div><span id="wpn-sum" style="color:var(--sub);font-size:.78rem">AR/Rifle/Pistol</span></div>
+        <div class="acc-b">
+          <div class="row"><label class="lbl">メイン</label><select id="wpn-main" onchange="onWpn()"></select></div>
+          <div class="row"><label class="lbl">サブ</label><select id="wpn-sub" onchange="onWpn()"></select></div>
+          <div class="row"><label class="lbl">ハンド</label><select id="wpn-hand" onchange="onWpn()"></select></div>
+        </div>
+      </div>
+      <div id="slots-box"></div>
+    </div>
+    <div style="min-width:0">
+      <div class="panel">
+        <div class="title">コア合計</div>
+        <div class="cores">
+          <div class="cbox" style="border-bottom:3px solid var(--r)"><div style="font-size:.7rem;color:var(--sub)">赤</div><div id="c-red" style="font-size:1.25rem;font-weight:800">0</div></div>
+          <div class="cbox" style="border-bottom:3px solid var(--b)"><div style="font-size:.7rem;color:var(--sub)">青</div><div id="c-blue" style="font-size:1.25rem;font-weight:800">0</div></div>
+          <div class="cbox" style="border-bottom:3px solid var(--y)"><div style="font-size:.7rem;color:var(--sub)">黄</div><div id="c-yellow" style="font-size:1.25rem;font-weight:800">0</div></div>
+        </div>
+      </div>
+      <div class="panel"><div class="title">ステータス</div><div id="stats-box"></div></div>
+      <div class="panel"><div class="title">セット効果</div><div id="sets-box"></div></div>
+      <div class="panel"><div class="title">タレント / 特殊</div><div id="talents-box"></div></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast">完了</div>
+<script>
+const DB={
+  wpns:[{id:"ar",n:"AR"},{id:"rifle",n:"Rifle"},{id:"mmr",n:"MMR"},{id:"smg",n:"SMG"},{id:"lmg",n:"LMG"},{id:"shotgun",n:"SG"},{id:"pistol",n:"Pistol"}],
+  slots:[{k:"mask",j:"顔",n:"マスク",m:1},{k:"backpack",j:"背",n:"バックパック",m:1},{k:"chest",j:"胴",n:"ボディ",m:1},{k:"gloves",j:"手",n:"グローブ",m:0},{k:"holster",j:"腰",n:"ホルスター",m:0},{k:"kneepads",j:"膝",n:"ニーパッド",m:0}],
+  minors:[{id:"chc",n:"クリ率",max:6,s:.1},{id:"chd",n:"クリダメ",max:12,s:.1},{id:"hsd",n:"HSD",max:10,s:.1},{id:"wh",n:"ハンドリング",max:8,s:.1},{id:"haz_pro",n:"状態耐性",max:10,s:.1},{id:"skill_dmg",n:"スキルダメ",max:10,s:.1},{id:"skill_haste",n:"ヘイスト",max:12,s:.1}],
+  mods:[{id:"none",n:"なし",max:0,s:.1},{id:"chc",n:"クリ率",max:6,s:.1},{id:"chd",n:"クリダメ",max:12,s:.1},{id:"hsd",n:"HSD",max:10,s:.1},{id:"pfe",n:"エリート防御",max:13,s:.1},{id:"skill_haste",n:"ヘイスト",max:12,s:.1}],
+  cTal:["なし","オブリテレイト","グラスキャノン","スポットオン","アンブレイカブル","ブレース"],
+  bTal:["なし","ビジランス","コンポージャー","アンストッパブル","テクサポート","コンビネーション"],
+  items:{
+    providence:{n:"プロビデンス",t:"brand",c:"red",b:[[1,"HSD+15%",{hsd:15}],[2,"クリ率+10%",{chc:10}],[3,"クリダメ+15%",{chd:15}]]},
+    ceska:{n:"チェスカ",t:"brand",c:"red",b:[[1,"クリ率+10%",{chc:10}],[2,"状態耐性+10%",{haz_pro:10}]]},
+    grupo:{n:"グルーポ",t:"brand",c:"red",b:[[1,"クリダメ+15%",{chd:15}],[3,"HSD+15%",{hsd:15}]]},
+    fenris:{n:"フェンリス",t:"brand",c:"red",b:[[1,"AR+10%",{ar_dmg:10},["ar"]]]},
+    overlord:{n:"オーバーロード",t:"brand",c:"red",b:[[1,"Rifle+10%",{rifle_dmg:10},["rifle"]],[3,"WH+30%",{wh:30}]]},
+    petrov:{n:"ペトロフ",t:"brand",c:"red",b:[[1,"LMG+10%",{lmg_dmg:10},["lmg"]],[2,"WH+15%",{wh:15}]]},
+    palisade:{n:"パリセイド",t:"brand",c:"blue",b:[[2,"PFE+24%",{pfe:24}],[3,"黄+1",{bonus_yellow:1}]]},
+    brazos:{n:"ブラゾス",t:"brand",c:"blue",b:[[1,"ヘイスト+10%",{skill_haste:10}],[2,"黄+1",{bonus_yellow:1}]]},
+    gila:{n:"ギラ",t:"brand",c:"blue",b:[[2,"ライフ+60%",{}]]},
+    hanau:{n:"ハナウ",t:"brand",c:"yellow",b:[[1,"ヘイスト+10%",{skill_haste:10}],[2,"スキルダメ+10%",{skill_dmg:10}],[3,"武器ダメ+5%",{wpn_dmg:5}]]},
+    aces:{n:"エース＆エイト",t:"gearset",c:"red",ct:"ノーリミット",bt:"エース・イン・ザ・ホール",b:[[2,"MMR/Rifle+15%",{mmr_dmg:15,rifle_dmg:15},["mmr","rifle"]],[3,"HSD+30%",{hsd:30}]]},
+    breaking_point:{n:"ブレイキングポイント",t:"gearset",c:"red",ct:"ポイントオブノーリターン",bt:"フュエル・トゥ・ザ・ファイア",b:[[2,"Rifle/MMR+25%",{rifle_dmg:25,mmr_dmg:25},["rifle","mmr"]],[3,"HSD+30%/WH+15%",{hsd:30,wh:15}]]},
+    striker:{n:"ストライカー",t:"gearset",c:"red",ct:"プレス・ザ・アドバンテージ",bt:"リスクマネジメント",b:[[2,"WH+15%",{wh:15}]]},
+    heartbreaker:{n:"ハートブレイカー",t:"gearset",c:"blue",ct:"マックスBPM",bt:"コールド",b:[[2,"AR/LMG+15%",{ar_dmg:15,lmg_dmg:15},["ar","lmg"]],[3,"WH+15%",{wh:15}]]},
+    exo_ninja:{n:"【エキゾ】ニンジャバイク",t:"exotic",slots:["backpack"],c:"all",lock:1,tl:"リソースフル(全セット+1)"},
+    exo_memento:{n:"【エキゾ】メメント",t:"exotic",slots:["backpack"],c:"all",lock:1,tl:"キル確認"},
+    exo_coyote:{n:"【エキゾ】コヨーテ",t:"exotic",slots:["mask"],c:"red",st:{chc:6,chd:12},tl:"パックインスティンクト"},
+    exo_vile:{n:"【エキゾ】ヴァイル",t:"exotic",slots:["mask"],c:"yellow",tl:"毒物学"},
+    exo_tardi:{n:"【エキゾ】ターディグレイド",t:"exotic",slots:["chest"],c:"blue",tl:"プロテクト"},
+    exo_dodge:{n:"【エキゾ】ドッジシティ",t:"exotic",slots:["holster"],c:"red",tl:"クイックドロー"},
+    exo_sawyer:{n:"【エキゾ】ソーヤーズ",t:"exotic",slots:["kneepads"],c:"blue",tl:"短気"},
+    named_fox:{n:"【ネームド】フォックス",t:"named",ref:"overlord",slots:["kneepads"],c:"red",fix:"カバー外+8%",tl:"カバー外+8%"},
+    named_contr:{n:"【ネームド】コントラクターズ",t:"named",ref:"petrov",slots:["gloves"],c:"red",fix:"DTA+8%",st:{dta:8},tl:"DTA+8%"},
+    named_picaro:{n:"【ネームド】ピカロズ",t:"named",ref:"brazos",slots:["holster"],c:"blue",fix:"武器ダメ+15%",st:{wpn_dmg:15},tl:"武器ダメ+15%"},
+    named_night:{n:"【ネームド】ナイトウォッチャー",t:"named",ref:"gila",slots:["mask"],c:"blue",fix:"パルス+100%",tl:"パーフェクト・スキャナー"},
+    named_zeros:{n:"【ネームド】ゼロF",t:"named",ref:"palisade",slots:["chest"],c:"blue",tl:"パーフェクト・アンブレイカブル"},
+    named_force:{n:"【ネームド】フォースマルチ",t:"named",ref:"hanau",slots:["backpack"],c:"yellow",tl:"パーフェクト・コンビネーション"}
+  }
+};
+const defState=()=>({watch:{chc:10,chd:20},wpn:{main:"ar",sub:"rifle",hand:"pistol"},slots:{
+  mask:{item:"ceska",core:"red",a1:"chc",v1:6,a2:"chd",v2:12,m:"chd",vm:12,tl:""},
+  backpack:{item:"grupo",core:"red",a1:"chc",v1:6,a2:"chd",v2:12,m:"chc",vm:6,tl:DB.bTal[1]},
+  chest:{item:"providence",core:"red",a1:"chc",v1:6,a2:"chd",v2:12,m:"chc",vm:6,tl:DB.cTal[1]},
+  gloves:{item:"named_contr",core:"red",a1:"chc",v1:6,a2:"chd",v2:12,m:"none",vm:0,tl:""},
+  holster:{item:"fenris",core:"red",a1:"chc",v1:6,a2:"chd",v2:12,m:"none",vm:0,tl:""},
+  kneepads:{item:"named_fox",core:"red",a1:"chc",v1:6,a2:"chd",v2:12,m:"none",vm:0,tl:""}
+}});
+let st=defState(),saved=[];
+const KEY="div2_slim_v1";
+const toggleAcc=id=>document.getElementById(id).classList.toggle("open");
+const toast=m=>{const t=document.getElementById("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1800)};
+const meta=(arr,id)=>arr.find(x=>x.id===id)||arr[0];
+
+function initWpn(){
+  ["main","sub","hand"].forEach(k=>{
+    const s=document.getElementById("wpn-"+k);
+    s.innerHTML=DB.wpns.map(w=>`<option value="${w.id}" ${st.wpn[k]===w.id?"selected":""}>${w.n}</option>`).join("");
+  });
+}
+function opts(slotKey,cur){
+  const g={exotic:[],named:[],gearset:[],brand:[]};
+  Object.entries(DB.items).forEach(([id,d])=>{if(!d.slots||d.slots.includes(slotKey))g[d.t].push([id,d.n]);});
+  const mk=a=>a.map(([id,n])=>`<option value="${id}" ${cur===id?"selected":""}>${n}</option>`).join("");
+  return `<optgroup label="エキゾ">${mk(g.exotic)}</optgroup><optgroup label="ネームド">${mk(g.named)}</optgroup><optgroup label="ギアセット">${mk(g.gearset)}</optgroup><optgroup label="ブランド">${mk(g.brand)}</optgroup>`;
+}
+function renderSlots(){
+  const box=document.getElementById("slots-box");
+  const open=new Set([...document.querySelectorAll(".acc.open")].map(e=>e.id));
+  box.innerHTML="";
+  DB.slots.forEach(sl=>{
+    const s=st.slots[sl.k],it=DB.items[s.item]||DB.items.providence,id="acc-"+sl.k;
+    const m1=meta(DB.minors,s.a1),m2=meta(DB.minors,s.a2),mm=meta(DB.mods,s.m);
+    const core=it.lock?`<div class="lock"><span>全コア+1</span><span>固定</span></div>`:`<select onchange="chg('${sl.k}','core',this.value)"><option value="red" ${s.core==="red"?"selected":""}>赤</option><option value="blue" ${s.core==="blue"?"selected":""}>青</option><option value="yellow" ${s.core==="yellow"?"selected":""}>黄</option></select>`;
+    let a="";
+    if(it.t==="exotic")a=`<div class="row"><div class="lock"><span>${it.tl||"固有"}</span><span>固定</span></div></div>`;
+    else{
+      a+=it.fix?`<div class="row"><div class="lock"><span>${it.fix}</span><span>固定</span></div></div>`:`<div class="row"><label class="lbl">副1</label><div class="attr"><select onchange="chgAttr('${sl.k}','a1','v1',this.value)">${DB.minors.map(x=>`<option value="${x.id}" ${s.a1===x.id?"selected":""}>${x.n}</option>`).join("")}</select><input type="number" step="${m1.s}" value="${s.v1}" oninput="chgVal('${sl.k}','v1',+this.value||0)"><button class="sm" onclick="chg('${sl.k}','v1',${m1.max})">MAX</button></div></div>`;
+      if(it.t!=="gearset")a+=`<div class="row"><label class="lbl">副2</label><div class="attr"><select onchange="chgAttr('${sl.k}','a2','v2',this.value)">${DB.minors.map(x=>`<option value="${x.id}" ${s.a2===x.id?"selected":""}>${x.n}</option>`).join("")}</select><input type="number" step="${m2.s}" value="${s.v2}" oninput="chgVal('${sl.k}','v2',+this.value||0)"><button class="sm" onclick="chg('${sl.k}','v2',${m2.max})">MAX</button></div></div>`;
+    }
+    let mod=sl.m?`<div class="row"><label class="lbl">モッド</label><div class="attr"><select onchange="chgMod('${sl.k}',this.value)">${DB.mods.map(x=>`<option value="${x.id}" ${s.m===x.id?"selected":""}>${x.n}</option>`).join("")}</select><input type="number" step="${mm.s}" value="${s.vm}" ${s.m==="none"?"disabled":""} oninput="chgVal('${sl.k}','vm',+this.value||0)"><button class="sm" ${s.m==="none"?"disabled":""} onclick="chg('${sl.k}','vm',${mm.max})">MAX</button></div></div>`:"";
+    let tal="";
+    if((sl.k==="chest"||sl.k==="backpack")&&it.t!=="exotic"){
+      if(it.t==="gearset")tal=`<div class="row"><div class="lock"><span>${sl.k==="chest"?it.ct:it.bt}</span><span>固有</span></div></div>`;
+      else{const arr=sl.k==="chest"?DB.cTal:DB.bTal;tal=`<div class="row"><label class="lbl">タレント</label><select onchange="chg('${sl.k}','tl',this.value)">${arr.map(t=>`<option value="${t}" ${s.tl===t?"selected":""}>${t}</option>`).join("")}</select></div>`;}
+    }
+    box.insertAdjacentHTML("beforeend",`<div class="acc ${open.has(id)?"open":""}" id="${id}"><div class="acc-h" onclick="toggleAcc('${id}')"><div class="acc-l"><span class="kanji">${sl.j}</span><span class="dot ${s.core==="all"?"all":s.core}"></span><span class="sum">${it.n}</span></div><span>▼</span></div><div class="acc-b"><div class="row"><label class="lbl">${sl.n}</label><select onchange="chgItem('${sl.k}',this.value)">${opts(sl.k,s.item)}</select></div><div class="row"><label class="lbl">コア</label>${core}</div>${a}${mod}${tal}</div></div>`);
+  });
+}
+function chgItem(k,v){const it=DB.items[v],s=st.slots[k];s.item=v;s.core=it.c||"red";s.tl=it.t==="gearset"?(k==="chest"?it.ct:it.bt):(it.t==="exotic"?it.tl||"":s.tl);renderSlots();calc();}
+function chg(k,p,v){st.slots[k][p]=v;renderSlots();calc();}
+function chgVal(k,p,v){st.slots[k][p]=v;calc();}
+function chgAttr(k,a,v,id){const m=meta(DB.minors,id);st.slots[k][a]=id;st.slots[k][v]=m.max;renderSlots();calc();}
+function chgMod(k,id){const m=meta(DB.mods,id);st.slots[k].m=id;st.slots[k].vm=m.max;renderSlots();calc();}
+function onWatch(){st.watch.chc=Math.min(10,Math.max(0,+document.getElementById("w-chc").value||0));st.watch.chd=Math.min(20,Math.max(0,+document.getElementById("w-chd").value||0));document.getElementById("watch-sum").textContent=`率${st.watch.chc}/ダメ${st.watch.chd}`;calc();}
+function setW(k,v){document.getElementById("w-"+k).value=v;onWatch();}
+function onWpn(){st.wpn={main:wpn("main"),sub:wpn("sub"),hand:wpn("hand")};document.getElementById("wpn-sum").textContent=`${st.wpn.main}/${st.wpn.sub}/${st.wpn.hand}`;calc();}
+const wpn=k=>document.getElementById("wpn-"+k).value;
+
+function compute(state){
+  const c={red:0,blue:0,yellow:0},stat={wpn_dmg:0,chc:state.watch.chc,chd:state.watch.chd,hsd:0,wh:0,dta:0,pfe:0,haz_pro:0,skill_dmg:0,skill_haste:0};
+  const cnt={},tals=[];let ninja=0;
+  DB.slots.forEach(sl=>{
+    const s=state.slots[sl.k],it=DB.items[s.item];if(!it)return;
+    if(s.item==="exo_ninja")ninja=1;
+    if(s.core==="all"){c.red++;c.blue++;c.yellow++;}else c[s.core]++;
+    if(s.core==="red"||s.core==="all")stat.wpn_dmg+=15;
+    const ref=it.t==="named"?it.ref:(it.t!=="exotic"?s.item:null);
+    if(ref)cnt[ref]=(cnt[ref]||0)+1;
+    if(it.st)Object.entries(it.st).forEach(([k,v])=>stat[k]=(stat[k]||0)+v);
+    if(it.t!=="exotic"){if(!it.fix)stat[s.a1]=(stat[s.a1]||0)+(+s.v1||0);if(it.t!=="gearset")stat[s.a2]=(stat[s.a2]||0)+(+s.v2||0);}
+    if(sl.m&&s.m!=="none")stat[s.m]=(stat[s.m]||0)+(+s.vm||0);
+    if(it.tl)tals.push(`[${sl.n}] ${it.n}: ${it.tl}`);
+    else if((sl.k==="chest"||sl.k==="backpack")&&s.tl&&s.tl!=="なし")tals.push(`[${sl.n}] ${s.tl}`);
+  });
+  if(ninja)Object.keys(cnt).forEach(k=>cnt[k]++);
+  const sets=[];
+  Object.entries(cnt).forEach(([id,n])=>{
+    const it=DB.items[id];if(!it||!it.b)return;
+    const bs=it.b.map(([p,tx,o,wm])=>{const act=n>=p;if(act&&o)Object.entries(o).forEach(([k,v])=>k==="bonus_yellow"?c.yellow+=v:stat[k]=(stat[k]||0)+v);return{p,tx,act,wm};});
+    sets.push({it,n,bs});
+  });
+  return{c,stat,sets,ninja,tals};
+}
+function badges(wm){if(!wm)return"";return(wm.includes(st.wpn.main)?`<span class="wm wm-m">M</span>`:"")+(wm.includes(st.wpn.sub)?`<span class="wm wm-s">S</span>`:"")+(wm.includes(st.wpn.hand)?`<span class="wm wm-h">H</span>`:"");}
+function calc(){
+  const r=compute(st);
+  document.getElementById("c-red").textContent=r.c.red;document.getElementById("c-blue").textContent=r.c.blue;document.getElementById("c-yellow").textContent=Math.min(6,r.c.yellow);
+  const warn=r.stat.chc>60?` <span class="warn">(+${(r.stat.chc-60).toFixed(1)}%)</span>`:"";
+  const rows=[["武器ダメ",`+${r.stat.wpn_dmg.toFixed(1)}%`],["クリ率",`${Math.min(60,r.stat.chc).toFixed(1)}%${warn}`],["クリダメ",`+${r.stat.chd.toFixed(1)}%`],["HSD",`+${r.stat.hsd.toFixed(1)}%`],["WH",`+${r.stat.wh.toFixed(1)}%`],["DTA",`+${r.stat.dta.toFixed(1)}%`],["アーマー目安",(726000+r.c.blue*170000).toLocaleString()],["エリート防御",`+${r.stat.pfe.toFixed(1)}%`],["ヘイスト",`+${r.stat.skill_haste.toFixed(1)}%`]];
+  document.getElementById("stats-box").innerHTML=rows.map(([l,v])=>`<div class="srow"><span>${l}</span><b>${v}</b></div>`).join("");
+  document.getElementById("sets-box").innerHTML=r.sets.map(x=>`<div class="scard"><div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:3px"><span style="color:${x.it.t==="gearset"?"var(--gs)":"var(--y)"}">${x.it.n}</span><span>${x.n}部位${r.ninja?"(+1)":""}</span></div>${x.bs.map(b=>`<div class="bonus ${b.act?"":"off"}">${b.act?"✅":"⬜"} ${b.p}: ${b.tx} ${badges(b.wm)}</div>`).join("")}</div>`).join("");
+  document.getElementById("talents-box").innerHTML=r.tals.map(t=>`<div class="srow">${t}</div>`).join("")||`<div style="color:var(--sub)">なし</div>`;
+}
+function saveBuild(){const i=document.getElementById("build-name"),n=i.value.trim()||`ビルド${saved.length+1}`;saved.push({id:Date.now(),n,st:JSON.parse(JSON.stringify(st)),on:1});localStorage.setItem(KEY,JSON.stringify(saved));i.value="";renderSaved();toast("保存しました");}
+function loadB(id){const b=saved.find(x=>x.id===id);if(!b)return;st=JSON.parse(JSON.stringify(b.st));sync();toast("読込完了");}
+function delB(id){saved=saved.filter(x=>x.id!==id);localStorage.setItem(KEY,JSON.stringify(saved));renderSaved();}
+function togB(id){const b=saved.find(x=>x.id===id);if(b)b.on^=1;renderCmp();}
+function renderSaved(){
+  document.getElementById("saved-cnt").textContent=`${saved.length}件`;
+  document.getElementById("saved-list").innerHTML=saved.map(b=>`<div class="sitem"><label><input type="checkbox" ${b.on?"checked":""} onchange="togB(${b.id})"> ${b.n}</label><div style="display:flex;gap:4px"><button class="sm" onclick="loadB(${b.id})">読込</button><button class="sm" onclick="delB(${b.id})">削除</button></div></div>`).join("");
+  renderCmp();
+}
+function renderCmp(){
+  const t=saved.filter(b=>b.on),box=document.getElementById("compare-box");
+  if(!t.length){box.innerHTML="";return;}
+  box.innerHTML=`<table><tr><th>名前</th><th>赤/青/黄</th><th>率</th><th>ダメ</th></tr>${t.map(b=>{const r=compute(b.st);return`<tr><td>${b.n}</td><td>${r.c.red}/${r.c.blue}/${r.c.yellow}</td><td>${Math.min(60,r.stat.chc).toFixed(0)}%</td><td>+${r.stat.chd.toFixed(0)}%</td></tr>`;}).join("")}</table>`;
+}
+function copyShareUrl(){const u=`${location.origin}${location.pathname}#b=${btoa(unescape(encodeURIComponent(JSON.stringify(st))))}`;navigator.clipboard?.writeText(u).then(()=>toast("URLコピー完了"));}
+function resetAll(){st=defState();sync();toast("初期化しました");}
+function sync(){document.getElementById("w-chc").value=st.watch.chc;document.getElementById("w-chd").value=st.watch.chd;initWpn();onWatch();onWpn();renderSlots();calc();}
+try{if(location.hash.startsWith("#b="))st=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3)))));}catch{}
+try{saved=JSON.parse(localStorage.getItem(KEY)||"[]");}catch{}
+renderSaved();sync();
+</script>
+</body>
+</html>
