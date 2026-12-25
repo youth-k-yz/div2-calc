@@ -30,6 +30,7 @@ button.sm{padding:4px 8px;font-size:.75rem}
 .row{margin-bottom:8px}.row:last-child{margin-bottom:0}
 label.lbl{display:block;font-size:.76rem;color:var(--sub);margin-bottom:3px}
 select,input[type=text],input[type=number]{width:100%;min-width:0;background:var(--inp);border:1px solid var(--bd);color:var(--tx);padding:7px;border-radius:4px;font-size:.86rem}
+select:disabled{opacity:.75;cursor:not-allowed}
 .attr{display:grid;grid-template-columns:minmax(0,1fr) 72px auto;gap:6px;align-items:center}
 .lock{background:rgba(255,255,255,.04);border:1px dashed var(--bd);padding:6px 8px;border-radius:4px;font-size:.8rem;display:flex;justify-content:space-between;gap:6px}
 .cores{display:flex;gap:8px}.cbox{flex:1;background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:6px;text-align:center}
@@ -90,7 +91,7 @@ th{background:var(--inp);color:var(--ac)}
         <div class="acc-b">
           <div class="row"><label class="lbl">メイン</label><select id="wpn-main" onchange="onWpn()"></select></div>
           <div class="row"><label class="lbl">サブ</label><select id="wpn-sub" onchange="onWpn()"></select></div>
-          <div class="row"><label class="lbl">ハンドガン</label><select id="wpn-hand" onchange="onWpn()"></select></div>
+          <div class="row"><label class="lbl">ハンドガン</label><select id="wpn-hand" disabled></select></div>
         </div>
       </div>
       <div id="slots-box"></div>
