@@ -19,6 +19,13 @@ const meta = (arr, id) => arr.find(x => x.id === id) || arr[0];
 const wpnName = id => id === "pistol" ? "ピストル" : ((DB.wpns.find(x => x.id === id) || {}).n || id);
 const round1 = n => Math.round(n * 10) / 10;
 
+function coreEmoji(core){
+  if(core === "all") return "🌈";
+  if(core === "blue") return "🔵";
+  if(core === "yellow") return "🟡";
+  return "🔴";
+}
+
 function syncWatchUI(){
   const lv = Math.min(WATCH_MAX.lv, Math.max(0, Math.round(+st.watch.lv || 0)));
   st.watch.lv = lv;
@@ -27,12 +34,10 @@ function syncWatchUI(){
 
   const lvNum = document.getElementById("w-lv");
   const bar = document.getElementById("w-meter-fill");
-  const pct = document.getElementById("w-meter-pct");
   const chcEl = document.getElementById("w-chc");
   const chdEl = document.getElementById("w-chd");
   if(lvNum) lvNum.value = lv;
   if(bar) bar.style.width = `${(lv / WATCH_MAX.lv * 100).toFixed(1)}%`;
-  if(pct) pct.textContent = `${lv} / ${WATCH_MAX.lv}`;
   if(chcEl) chcEl.value = st.watch.chc.toFixed(1);
   if(chdEl) chdEl.value = st.watch.chd.toFixed(1);
   document.getElementById("watch-sum").textContent = `Lv.${lv} / 率${st.watch.chc.toFixed(1)}/ダメ${st.watch.chd.toFixed(1)}`;
@@ -45,10 +50,14 @@ function onWatchLv(v){
 function stepWatchLv(d){
   onWatchLv((+st.watch.lv || 0) + d);
 }
-function setWatchMax(){
-  st.watch.lv = WATCH_MAX.lv;
-  syncWatchUI();
-  calc();
+function setWatchLvFromPointer(e){
+  const el = e.currentTarget;
+  const rect = el.getBoundingClientRect();
+  if(!rect.width) return;
+  const clientX = (e.touches && e.touches[0]) ? e.touches[0].clientX : e.clientX;
+  const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+  const lv = Math.round((ratio * WATCH_MAX.lv) / 10) * 10;
+  onWatchLv(lv);
 }
 function onWatch(){
   st.watch.chc = round1(Math.min(WATCH_MAX.chc, Math.max(0, +document.getElementById("w-chc").value || 0)));
@@ -111,7 +120,8 @@ function renderSlots(){
       if(it.t === "gearset") tal = `<div class="row"><div class="lock"><span>${sl.k==="chest"?it.ct:it.bt}</span><span>固有</span></div></div>`;
       else { const arr = sl.k==="chest"?DB.cTal:DB.bTal; tal = `<div class="row"><label class="lbl">タレント</label><select onchange="chg('${sl.k}','tl',this.value)">${arr.map(t=>`<option value="${t}" ${s.tl===t?"selected":""}>${t}</option>`).join("")}</select></div>`; }
     }
-    box.insertAdjacentHTML("beforeend",`<div class="acc ${open.has(id)?"open":""}" id="${id}"><div class="acc-h" onclick="toggleAcc('${id}')"><div class="acc-l"><span class="kanji">${sl.j}</span><span class="dot ${s.core==="all"?"all":s.core}"></span><span class="sum">${it.n}</span></div><span>▼</span></div><div class="acc-b"><div class="row"><label class="lbl">${sl.n}</label><select onchange="chgItem('${sl.k}',this.value)">${opts(sl.k,s.item)}</select></div><div class="row"><label class="lbl">コア</label>${core}</div>${a}${mod}${tal}</div></div>`);
+    const coreBadge = `<span class="core-badge ${s.core==="all"?"all":s.core}">${coreEmoji(s.core)}</span>`;
+    box.insertAdjacentHTML("beforeend",`<div class="acc ${open.has(id)?"open":""}" id="${id}"><div class="acc-h" onclick="toggleAcc('${id}')"><div class="acc-l"><span class="kanji">${sl.j}</span>${coreBadge}<span class="sum">${it.n}</span></div><span>▼</span></div><div class="acc-b"><div class="row"><label class="lbl">${sl.n}</label><select onchange="chgItem('${sl.k}',this.value)">${opts(sl.k,s.item)}</select></div><div class="row"><label class="lbl">コア</label>${core}</div>${a}${mod}${tal}</div></div>`);
   });
 }
 function chgItem(k,v){const it=DB.items[v],s=st.slots[k];s.item=v;s.core=it.c||"red";s.tl=it.t==="gearset"?(k==="chest"?it.ct:it.bt):(it.t==="exotic"?it.tl||"":s.tl);renderSlots();calc();}
