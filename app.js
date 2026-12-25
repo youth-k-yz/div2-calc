@@ -164,12 +164,12 @@ function compute(state){
       tals.push({slot:sl.n,name:s.tl,desc:talDesc(sl.k,it,s.tl)});
     }
   });
-  if(ninja) Object.keys(cnt).forEach(k=>cnt[k]++);
   const sets=[];
   Object.entries(cnt).forEach(([id,n])=>{
     const it=DB.items[id]; if(!it||!it.b) return;
-    const bs=it.b.map(([p,tx,o,wm])=>{const act=n>=p;if(act&&o)Object.entries(o).forEach(([k,v])=>k==="bonus_yellow"?c.yellow+=v:stat[k]=(stat[k]||0)+v);return{p,tx,act,wm};});
-    sets.push({it,n,bs});
+    const effN = n + (ninja ? 1 : 0);
+    const bs=it.b.map(([p,tx,o,wm])=>{const act=effN>=p;if(act&&o)Object.entries(o).forEach(([k,v])=>k==="bonus_yellow"?c.yellow+=v:stat[k]=(stat[k]||0)+v);return{p,tx,act,wm};});
+    sets.push({it,n,effN,bs});
   });
   return {c,stat,sets,ninja,tals};
 }
@@ -187,7 +187,7 @@ function calc(){
   const warn=r.stat.chc>60?` <span class="warn">(+${(r.stat.chc-60).toFixed(1)}%)</span>`:"";
   const rows=[["武器ダメ",`+${r.stat.wpn_dmg.toFixed(1)}%`],["クリ率",`${Math.min(60,r.stat.chc).toFixed(1)}%${warn}`],["クリダメ",`+${r.stat.chd.toFixed(1)}%`],["ヘッドショットダメ",`+${r.stat.hsd.toFixed(1)}%`],["武器ハンドリング",`+${r.stat.wh.toFixed(1)}%`],["アーマーダメ",`+${r.stat.dta.toFixed(1)}%`],["アーマー目安",(726000+r.c.blue*170000).toLocaleString()],["エリート防御",`+${r.stat.pfe.toFixed(1)}%`],["スキルヘイスト",`+${r.stat.skill_haste.toFixed(1)}%`]];
   document.getElementById("stats-box").innerHTML=rows.map(([l,v])=>`<div class="srow"><span>${l}</span><b>${v}</b></div>`).join("");
-  document.getElementById("sets-box").innerHTML=r.sets.map(x=>`<div class="scard"><div class="scard-h"><span style="color:${x.it.t==="gearset"?"var(--gs)":"var(--y)"}">${x.it.n}</span><span>${x.n}部位${r.ninja?"(+1)":""}</span></div>${x.bs.map(b=>`<div class="bonus ${b.act?"":"off"}"><span class="b-ico">${b.act?"✅":"⬜"}</span><span class="b-txt">${b.p}セット: ${b.tx}</span>${badges(b.wm)}</div>`).join("")}</div>`).join("");
+  document.getElementById("sets-box").innerHTML=r.sets.map(x=>`<div class="scard"><div class="scard-h"><span style="color:${x.it.t==="gearset"?"var(--gs)":"var(--y)"}">${x.it.n}</span><span>${r.ninja?`${x.effN}部位(${x.n}+1)`:`${x.n}部位`}</span></div>${x.bs.map(b=>`<div class="bonus ${b.act?"":"off"}"><span class="b-ico">${b.act?"✅":"⬜"}</span><span class="b-txt">${b.p}セット: ${b.tx}</span>${badges(b.wm)}</div>`).join("")}</div>`).join("");
   document.getElementById("talents-box").innerHTML=r.tals.map(t=>`<div class="tcard"><div class="t-head">[${t.slot}] ${t.name}</div>${t.desc?`<div class="t-desc">${t.desc}</div>`:`<div class="t-desc">効果説明なし</div>`}</div>`).join("")||`<div style="color:var(--sub)">なし</div>`;
 }
 function saveBuild(){const i=document.getElementById("build-name"),n=i.value.trim()||`ビルド${saved.length+1}`;saved.push({id:Date.now(),n,st:JSON.parse(JSON.stringify(st)),on:1});localStorage.setItem(KEY,JSON.stringify(saved));i.value="";renderSaved();toast("保存しました");}
