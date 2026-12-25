@@ -1,6 +1,17 @@
 (function () {
+  const KEY = "div2_slim_v1";
   const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[m]));
   const safeJson = v => JSON.stringify(v).replace(/</g, "\\u003c").replace(/>/g, "\\u003e");
+
+  function getSavedList() {
+    if (Array.isArray(window.saved) && window.saved.length) return window.saved;
+    try {
+      const raw = JSON.parse(localStorage.getItem(KEY) || "[]");
+      return Array.isArray(raw) ? raw : [];
+    } catch {
+      return [];
+    }
+  }
 
   function diagnose(r) {
     const yCap = Math.min(6, r.c.yellow);
@@ -37,7 +48,7 @@
   }
 
   window.openCompareTab = function () {
-    const targets = (window.saved || []).filter(b => b.on);
+    const targets = getSavedList().filter(b => b.on);
     if (!targets.length) { toast("チェックを入れてね"); return; }
     const win = window.open("", "_blank");
     if (!win) { toast("ポップアップを許可してね"); return; }
@@ -95,4 +106,3 @@
     win.document.close();
   };
 })();
-
