@@ -160,5 +160,14 @@ select:disabled{opacity:.75;cursor:not-allowed}
 <script src="./app.js"></script>
 <script src="./compare.js"></script>
 <script src="./wpn_dps.js"></script>
+<script>
+document.addEventListener("click", function (e) {
+  const h = e.target.closest(".acc-h");
+  if (!h) return;
+  const acc = h.closest(".acc");
+  if (acc) acc.classList.toggle("open");
+}, true);
+</script>
+
 </body>
 </html>
