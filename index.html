@@ -19,8 +19,13 @@ button.sm{padding:4px 6px;font-size:.72rem;white-space:nowrap}
 .panel{background:var(--panel);border:1px solid var(--bd);border-radius:6px;padding:10px;margin-bottom:10px;min-width:0}
 .title{font-weight:700;color:var(--ac);border-bottom:1px solid var(--bd);padding-bottom:5px;margin-bottom:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px}
 .acc{border:1px solid var(--bd);border-radius:6px;background:var(--card);margin-bottom:8px;overflow:hidden}
+.acc-panel{background:var(--panel);margin-bottom:10px}
+.acc-panel .acc-b{background:var(--panel)}
 .acc-h{padding:10px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;gap:8px}
 .acc-l{display:flex;align-items:center;gap:8px;min-width:0;flex:1}
+.acc-r{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.acc-chev{color:var(--sub);font-size:.7rem;transition:transform .15s;display:inline-block}
+.acc.open .acc-chev{transform:rotate(180deg)}
 .kanji{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;background:var(--inp);border:1px solid var(--bd);border-radius:4px;font-weight:800;flex-shrink:0}
 .core-badge{display:inline-flex;align-items:center;justify-content:center;width:12px;height:12px;border-radius:999px;font-size:.55rem;line-height:1;flex-shrink:0;border:1px solid var(--bd);background:var(--inp)}
 .core-badge.red{border-color:var(--r)}
@@ -28,6 +33,7 @@ button.sm{padding:4px 6px;font-size:.72rem;white-space:nowrap}
 .core-badge.yellow{border-color:var(--y)}
 .core-badge.all{background:conic-gradient(var(--r) 0 120deg,var(--b) 120deg 240deg,var(--y) 240deg 360deg)}
 .sum{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.sum.ac{color:var(--ac)}
 .acc-b{display:none;padding:10px;border-top:1px solid var(--bd);background:#181e26}
 .acc.open .acc-b{display:block}
 .row{margin-bottom:8px}.row:last-child{margin-bottom:0}
@@ -149,9 +155,18 @@ select:disabled{opacity:.75;cursor:not-allowed}
           <div class="cbox" style="border-bottom:3px solid var(--y)"><div style="font-size:.7rem;color:var(--sub)">黄</div><div id="c-yellow" style="font-size:1.25rem;font-weight:800">0</div></div>
         </div>
       </div>
-      <div class="panel"><div class="title">ステータス</div><div id="stats-box"></div></div>
-      <div class="panel"><div class="title">セット効果</div><div id="sets-box"></div></div>
-      <div class="panel"><div class="title">タレント / 特殊</div><div id="talents-box"></div></div>
+      <div class="acc acc-panel open" id="acc-stats">
+        <div class="acc-h" onclick="toggleAcc('acc-stats')"><div class="acc-l"><span class="sum ac">ステータス</span></div><div class="acc-r"><span class="acc-chev">▼</span></div></div>
+        <div class="acc-b"><div id="stats-box"></div></div>
+      </div>
+      <div class="acc acc-panel open" id="acc-sets">
+        <div class="acc-h" onclick="toggleAcc('acc-sets')"><div class="acc-l"><span class="sum ac">セット効果</span></div><div class="acc-r"><span class="acc-chev">▼</span></div></div>
+        <div class="acc-b"><div id="sets-box"></div></div>
+      </div>
+      <div class="acc acc-panel open" id="acc-talents">
+        <div class="acc-h" onclick="toggleAcc('acc-talents')"><div class="acc-l"><span class="sum ac">タレント / 特殊</span></div><div class="acc-r"><span class="acc-chev">▼</span></div></div>
+        <div class="acc-b"><div id="talents-box"></div></div>
+      </div>
     </div>
   </div>
 </div>
