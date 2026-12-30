@@ -121,6 +121,7 @@
     s.textContent = `
       #wpn-dps-panel .dps-wpn-row{margin-bottom:8px}
       #wpn-dps-panel .dps-wpn-row label{display:block;font-size:.72rem;color:var(--sub);margin-bottom:3px}
+      #wpn-dps-panel .dps-top-bar{display:flex;justify-content:flex-end;margin-bottom:6px}
       #wpn-dps-panel .dps-badge{font-size:.72rem;color:var(--gs);background:rgba(16,185,129,.1);border:1px solid rgba(16,185,129,.3);border-radius:4px;padding:4px 6px;margin-bottom:8px;line-height:1.4}
       #wpn-dps-panel .dps-kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
       #wpn-dps-panel .kpi{background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:8px;text-align:center}
@@ -144,42 +145,55 @@
     ensureStyle();
     p = document.createElement("div");
     p.id = "wpn-dps-panel";
-    p.className = "panel";
+    p.className = "acc acc-panel open";
     p.innerHTML = `
-      <div class="title">
-        <span>ダメージ / DPS 計算</span>
-        <button type="button" class="sm" id="dps-preset-btn">武器初期値</button>
+      <div class="acc-h" id="dps-acc-h">
+        <div class="acc-l"><span class="sum ac">ダメージ / DPS 計算</span></div>
+        <div class="acc-r">
+          <span id="dps-sum" style="color:var(--sub);font-size:.76rem"></span>
+          <span class="acc-chev">▼</span>
+        </div>
       </div>
-      <div class="dps-wpn-row">
-        <label id="dps-wpn-lbl">使用武器</label>
-        <select id="dps-wpn"></select>
+      <div class="acc-b">
+        <div class="dps-top-bar">
+          <button type="button" class="sm" id="dps-preset-btn">武器初期値</button>
+        </div>
+        <div class="dps-wpn-row">
+          <label id="dps-wpn-lbl">使用武器</label>
+          <select id="dps-wpn"></select>
+        </div>
+        <div class="dps-badge" id="dps-wpn-bonus" style="display:none"></div>
+        <div class="dps-kpi">
+          <div class="kpi pri"><div class="kpi-l">バーストDPS</div><div class="kpi-v" id="dps-burst">0</div></div>
+          <div class="kpi sub"><div class="kpi-l">持続DPS (リロード込)</div><div class="kpi-v" id="dps-sustain">0</div></div>
+        </div>
+        <div id="dps-out"></div>
+        <div style="border-top:1px solid var(--bd);margin:8px 0"></div>
+        <div class="dps-grid">
+          <div class="dps-f"><label>基礎ダメ (1発)</label><input id="dps-base" type="number" min="0" step="100"></div>
+          <div class="dps-f"><label>連射速度 (RPM)</label><input id="dps-rpm" type="number" min="1" step="10"></div>
+          <div class="dps-f"><label>マガジン容量</label><input id="dps-mag" type="number" min="1" step="1"></div>
+          <div class="dps-f"><label>リロード (秒)</label><input id="dps-reload" type="number" min="0" step="0.1"></div>
+          <div class="dps-f"><label>想定HS率 (%)</label><input id="dps-hsr" type="number" min="0" max="100" step="5"></div>
+          <div class="dps-f"><label>エキスパティーズ (%)</label><input id="dps-exp" type="number" min="0" max="30" step="1"></div>
+          <div class="dps-f"><label>合計武器ダメ (%)</label><input id="dps-twd" type="number" min="0" step="1"></div>
+          <div class="dps-f"><label>増幅ダメ (%)</label><input id="dps-amp" type="number" min="0" step="1"></div>
+        </div>
+        <div class="dps-chk">
+          <label><input id="dps-armor" type="checkbox"> アーマー相手 (DTA)</label>
+          <label><input id="dps-ooc" type="checkbox"> カバー外 (DTOC)</label>
+        </div>
+        <div class="dps-notes" id="dps-notes"></div>
       </div>
-      <div class="dps-badge" id="dps-wpn-bonus" style="display:none"></div>
-      <div class="dps-kpi">
-        <div class="kpi pri"><div class="kpi-l">バーストDPS</div><div class="kpi-v" id="dps-burst">0</div></div>
-        <div class="kpi sub"><div class="kpi-l">持続DPS (リロード込)</div><div class="kpi-v" id="dps-sustain">0</div></div>
-      </div>
-      <div id="dps-out"></div>
-      <div style="border-top:1px solid var(--bd);margin:8px 0"></div>
-      <div class="dps-grid">
-        <div class="dps-f"><label>基礎ダメ (1発)</label><input id="dps-base" type="number" min="0" step="100"></div>
-        <div class="dps-f"><label>連射速度 (RPM)</label><input id="dps-rpm" type="number" min="1" step="10"></div>
-        <div class="dps-f"><label>マガジン容量</label><input id="dps-mag" type="number" min="1" step="1"></div>
-        <div class="dps-f"><label>リロード (秒)</label><input id="dps-reload" type="number" min="0" step="0.1"></div>
-        <div class="dps-f"><label>想定HS率 (%)</label><input id="dps-hsr" type="number" min="0" max="100" step="5"></div>
-        <div class="dps-f"><label>エキスパティーズ (%)</label><input id="dps-exp" type="number" min="0" max="30" step="1"></div>
-        <div class="dps-f"><label>合計武器ダメ (%)</label><input id="dps-twd" type="number" min="0" step="1"></div>
-        <div class="dps-f"><label>増幅ダメ (%)</label><input id="dps-amp" type="number" min="0" step="1"></div>
-      </div>
-      <div class="dps-chk">
-        <label><input id="dps-armor" type="checkbox"> アーマー相手 (DTA)</label>
-        <label><input id="dps-ooc" type="checkbox"> カバー外 (DTOC)</label>
-      </div>
-      <div class="dps-notes" id="dps-notes"></div>
     `;
-    const statsPanel = document.getElementById("stats-box")?.closest(".panel");
-    if (statsPanel && statsPanel.parentNode) statsPanel.insertAdjacentElement("afterend", p);
+    const anchor = document.getElementById("acc-stats") || document.getElementById("stats-box")?.closest(".acc, .panel");
+    if (anchor && anchor.parentNode) anchor.insertAdjacentElement("afterend", p);
     else document.body.appendChild(p);
+
+    p.querySelector("#dps-acc-h").addEventListener("click", e => {
+      if (e.target.closest("button")) return;
+      p.classList.toggle("open");
+    });
 
     p.querySelector("#dps-wpn").addEventListener("change", e => {
       const type = lastMainId || "ar";
@@ -328,6 +342,8 @@
 
     p.querySelector("#dps-burst").textContent = fmt(burstDps);
     p.querySelector("#dps-sustain").textContent = fmt(sustainDps);
+    const sumEl = p.querySelector("#dps-sum");
+    if (sumEl) sumEl.textContent = `DPS ${fmt(burstDps)}`;
 
     const wLabel = typeof wpnName === "function" ? wpnName(type) : type;
     const chcWarn = rawChcPct > 60 ? ` (超過+${(rawChcPct - 60).toFixed(1)}%)` : "";
